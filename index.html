@@ -1,0 +1,2828 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Tocca e Colora</title>
+<meta name="description" content="31 album da colorare per bambini, 50 tavole ciascuno: 12 tavole gratuite in ogni album, Natale e Befana completi gratis fino al 6 gennaio, album completo da 50 tavole a 0,99 €. Tocca una zona e si colora.">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="theme-color" content="#129ff8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tocca e Colora">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#bfe6f7; --bg2:#8fd3f2; --card:#ffffff; --ink:#21303c; --muted:#5b7183;
+    --accent:#ff5964; --accent2:#ffb703; --teal:#00a896; --violet:#7b5ea7;
+    --shadow:0 10px 28px rgba(33,68,95,.22); --line:#d7e8f1;
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16222e; --bg2:#101a24; --card:#223242; --ink:#f2f7fa; --muted:#a9bfce;
+      --shadow:0 10px 28px rgba(0,0,0,.45); --line:#33495e; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; height:100%}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink); overflow:hidden;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 26px, transparent 27px),
+      radial-gradient(circle at 88% 8%, rgba(255,255,255,.45) 0 18px, transparent 19px),
+      radial-gradient(circle at 78% 92%, rgba(255,255,255,.4) 0 30px, transparent 31px),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+  }
+  button{font-family:inherit; cursor:pointer}
+  .app{height:100dvh; display:flex; flex-direction:column}
+
+  /* ---------- top bar (slim, always visible) ---------- */
+  .topbar{
+    flex:none; display:flex; align-items:center; gap:10px;
+    padding:8px 12px 6px; min-height:54px;
+  }
+  .brand{display:flex; align-items:center; gap:9px; flex:none}
+  .brand .dots{display:flex}
+  .brand .dots span{width:20px;height:20px;border-radius:50%;border:3px solid #fff;margin-left:-7px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .brand .dots span:first-child{margin-left:0}
+  .brand h1{font-family:"Baloo 2",cursive; font-size:23px; margin:0; line-height:1; white-space:nowrap}
+  .page-info{display:flex; align-items:center; gap:9px; margin:0 auto; min-width:0}
+  .page-info h2{font-family:"Baloo 2",cursive; margin:0; font-size:clamp(18px,3vw,26px); line-height:1.05;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .age-badge{background:var(--accent2); color:#5b4300; font-weight:900; font-size:12.5px; border-radius:999px; padding:4px 11px; white-space:nowrap}
+  .page-count{font-weight:900; font-size:14px; color:var(--muted); white-space:nowrap;
+    background:var(--card); border-radius:999px; padding:4px 11px; box-shadow:0 3px 9px rgba(33,68,95,.15)}
+  .progress-text{font-weight:900; font-size:13.5px; color:var(--muted); white-space:nowrap}
+  .pillbtn{
+    border:3px solid var(--card); background:var(--card); color:var(--ink); flex:none;
+    border-radius:999px; padding:7px 14px; font-weight:900; font-size:14.5px; min-height:42px;
+    box-shadow:0 4px 12px rgba(33,68,95,.18); display:inline-flex; align-items:center; gap:7px;
+  }
+  .pillbtn:active{transform:scale(.96)}
+  .pillbtn svg{width:19px;height:19px;flex:none}
+  .pillbtn.gallery-btn{background:var(--accent); border-color:var(--accent); color:#fff}
+  .pillbtn.install-btn{background:var(--card); border-color:var(--card); color:var(--muted)}
+  /* always labelled, even on a narrow phone: this is how you turn it sideways */
+  .pillbtn.rotate-btn{background:var(--teal); border-color:var(--teal); color:#fff; white-space:nowrap}
+  .pillbtn.rotate-btn .lbl{display:inline}
+  .pillbtn[hidden]{display:none}
+  .progress-strip{flex:none; height:6px; background:rgba(255,255,255,.45); margin:0 12px; border-radius:999px; overflow:hidden}
+  .progress-strip i{display:block; height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),#35d0ba); transition:width .35s ease}
+  /* keep the drawing title readable next to the labelled rotate button */
+  @media (max-width:1500px){
+    #installBtn .lbl,#soundBtn .lbl{display:none}
+    .progress-text{display:none}
+  }
+  @media (max-width:1100px){ .brand{display:none} }
+  @media (max-width:760px){
+    .brand{display:none}
+    .age-badge{display:none}
+    .progress-text{display:none}
+    /* two rows: title + Album + language, then Gira/Tablet wide below */
+    .topbar{gap:5px; padding:8px 8px 6px; flex-wrap:wrap; row-gap:6px}
+    .page-info{margin:0 auto 0 2px; order:1; flex:1 1 55%}
+    #galleryBtn{order:2}
+    #langBtn{order:3}
+    #rotateBtn{order:4; flex:1 1 40%; justify-content:center}
+    #installBtn{order:5}
+    #soundBtn{order:6}
+    .page-info h2{font-size:18px}
+    .pillbtn{padding:6px 8px; font-size:14px; min-height:40px}
+    .pillbtn svg{width:17px;height:17px}
+    .pillbtn .lbl{display:none}
+    .pillbtn.rotate-btn{padding:6px 11px; font-size:13.5px}
+  }
+  @media (max-width:560px){ .page-info h2{font-size:18px} }
+  @media (max-width:430px){ .page-count{display:none} }
+
+  /* ---------- stage: drawing fills the screen ---------- */
+  .stage-wrap{
+    flex:1; min-height:0; position:relative; display:grid; place-items:center;
+    padding:10px 12px; container-type:size;
+  }
+  .stage-box{
+    width:min(100cqw,100cqh); aspect-ratio:1/1; background:#fff;
+    border-radius:22px; box-shadow:var(--shadow); overflow:hidden;
+    transition:width .3s ease;
+  }
+  svg#stage{display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none}
+  svg#stage .r{fill:#ffffff; stroke:#263238; stroke-width:7; stroke-linejoin:round; stroke-linecap:round; cursor:pointer; transition:fill .22s ease}
+  svg#stage .outline{fill:none; stroke:#263238; stroke-width:7; stroke-linejoin:round; stroke-linecap:round; pointer-events:none}
+  svg#stage .d{fill:none; stroke:#263238; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+  svg#stage .pupil{fill:#263238; pointer-events:none}
+  svg#stage .shine{fill:#fff; pointer-events:none}
+  svg#stage .brush-stroke{fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+  .stage-box.portrait{width:min(100cqw,calc(100cqh * 0.7071)); aspect-ratio:1024/1448}
+  .plate-wrap{position:relative; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; cursor:pointer}
+  .plate-wrap[hidden]{display:none}
+  .plate-wrap canvas,.plate-wrap img{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .plate-wrap img{object-fit:fill; mix-blend-mode:multiply; pointer-events:none}
+  .plate-loading{position:absolute; inset:0; display:grid; place-items:center; font-family:"Baloo 2",cursive;
+    font-size:24px; color:#5b7183; background:#fff; z-index:3; padding:22px; text-align:center}
+  .plate-loading[hidden]{display:none}
+  .plate-loading-box{max-width:340px}
+  .plate-loading-box p{margin:0; line-height:1.35}
+  .plate-loading-box .sub{font-family:"Nunito",sans-serif; font-size:15px; font-weight:800; margin-top:10px; line-height:1.45}
+  .plate-retry{margin-top:16px; border:none; border-radius:999px; padding:12px 26px; min-height:48px;
+    background:var(--accent); color:#fff; font-family:"Nunito",sans-serif; font-weight:900; font-size:16px;
+    box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .plate-retry[hidden]{display:none}
+  /* opened as a lone downloaded file: albums live in separate files */
+  .local-banner{flex:none; margin:8px 12px 0; padding:11px 15px; border-radius:16px;
+    background:#fff3cd; color:#5b4300; border:3px solid var(--accent2);
+    font-size:14.5px; font-weight:800; line-height:1.45; box-shadow:0 4px 12px rgba(33,68,95,.18)}
+  .local-banner strong{display:block; font-family:"Baloo 2",cursive; font-size:17px; margin-bottom:2px}
+  .local-banner[hidden]{display:none}
+  .local-banner.in-gallery{margin:0 0 12px}
+  img.img-missing{opacity:0 !important}
+  /* Christmas gift / sale strip: the complete-file download, up front */
+  .gift-strip{flex:none; margin:6px 12px 0; padding:6px 8px 6px 12px; border-radius:14px;
+    background:#0b7a55; color:#fff; display:flex; align-items:center; gap:10px;
+    box-shadow:0 4px 12px rgba(33,68,95,.22)}
+  .gift-strip[hidden]{display:none}
+  .gift-strip .gift-ico{flex:none; display:grid; place-items:center}
+  .gift-strip .gift-ico svg{width:20px;height:20px}
+  .gift-strip p{flex:1; min-width:0; margin:0; font-size:13px; font-weight:900; line-height:1.3}
+  .gift-strip .gift-dl{flex:none; border:none; border-radius:999px; min-height:38px; padding:7px 13px;
+    background:var(--accent2); color:#5b4300; font-weight:900; font-size:13.5px;
+    display:inline-flex; align-items:center; gap:7px; box-shadow:0 4px 0 rgba(0,0,0,.22)}
+  .gift-strip .gift-dl svg{width:19px;height:19px;flex:none}
+  .gift-strip .gift-dl:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .gift-strip .gift-dl:disabled{opacity:.6}
+  .gift-strip .gift-x{flex:none; width:32px; height:32px; border:none; border-radius:50%;
+    background:rgba(255,255,255,.18); color:#fff; display:grid; place-items:center; padding:0}
+  .gift-strip .gift-x svg{width:17px;height:17px}
+  @media (max-width:560px){
+    .gift-strip{margin:6px 9px 0; padding:7px 8px 8px 11px; gap:7px; flex-wrap:wrap}
+    .gift-strip p{font-size:12.5px; flex:1 1 100%}
+    .gift-strip .gift-dl{font-size:13.5px; padding:7px 10px; flex:1; justify-content:center}
+    .gift-strip .gift-ico{display:none}
+  }
+  .thumb .locked-placeholder{display:grid; place-items:center; color:#8a9ba8;
+    background:radial-gradient(circle at 30% 25%, #ffe9a8 0 16px, transparent 17px),
+      radial-gradient(circle at 75% 70%, #ffd6da 0 20px, transparent 21px), #f4f9fc}
+  .thumb .locked-placeholder svg{width:46px;height:46px}
+
+  .page-arrow{
+    position:absolute; top:50%; transform:translateY(-50%); z-index:5;
+    width:52px; height:52px; border-radius:50%; border:3px solid #fff;
+    background:rgba(255,255,255,.88); color:#21303c;
+    display:grid; place-items:center; box-shadow:0 6px 16px rgba(33,68,95,.28);
+  }
+  .page-arrow:active{transform:translateY(-50%) scale(.92)}
+  .page-arrow svg{width:26px;height:26px}
+  .page-arrow.prev{left:max(6px,calc(50% - min(50cqw,50cqh) - 66px))}
+  .page-arrow.next{right:max(6px,calc(50% - min(50cqw,50cqh) - 66px))}
+  .stage-wrap:has(.stage-box.portrait) .page-arrow.prev{left:max(6px,calc(50% - min(50cqw,35.36cqh) - 66px))}
+  .stage-wrap:has(.stage-box.portrait) .page-arrow.next{right:max(6px,calc(50% - min(50cqw,35.36cqh) - 66px))}
+  @media (max-width:560px){ .page-arrow{width:44px;height:44px} }
+
+  .chosen-pill{
+    position:absolute; left:max(16px,calc(50% - min(50cqw,50cqh) + 14px)); top:14px; z-index:5; pointer-events:none;
+    display:flex; align-items:center; gap:8px; font-weight:900; font-size:14px;
+    background:rgba(255,255,255,.9); color:#21303c; border-radius:999px; padding:5px 13px 5px 6px;
+    box-shadow:0 4px 12px rgba(33,68,95,.2);
+  }
+  .stage-wrap:has(.stage-box.portrait) .chosen-pill{left:max(16px,calc(50% - min(50cqw,35.36cqh) + 14px))}
+  .chosen-pill .chip{width:26px;height:26px;border-radius:50%;border:3px solid rgba(0,0,0,.16);
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.16); flex:none}
+
+  /* ---------- bottom dock: menu row (hides) + one color row ---------- */
+  .dock{
+    flex:none; background:var(--card); border-radius:24px 24px 0 0;
+    box-shadow:0 -8px 26px rgba(33,68,95,.22);
+    padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .menu-wrap{max-height:96px; opacity:1; overflow:hidden; transition:max-height .32s ease, opacity .25s ease}
+  body.menu-hidden .menu-wrap{max-height:0; opacity:0}
+  .menu-row{
+    display:flex; align-items:center; gap:6px; padding:2px 2px 10px;
+    overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .menu-row::-webkit-scrollbar{display:none}
+  @media (min-width:900px){ .menu-row{justify-content:center} }
+  .menu-sep{flex:none; width:2px; align-self:stretch; background:var(--line); border-radius:2px; margin:4px 2px}
+
+  .mode-switch{flex:none; display:flex; background:var(--line); border-radius:999px; padding:4px; gap:4px}
+  .mode-btn{
+    border:none; background:transparent; color:var(--ink); border-radius:999px;
+    padding:9px 13px; font-weight:900; font-size:15px; min-height:44px;
+    display:inline-flex; align-items:center; gap:8px; transition:background .15s, color .15s;
+  }
+  .mode-btn svg{width:20px;height:20px}
+  .mode-btn.sel{background:var(--accent); color:#fff; box-shadow:0 3px 9px rgba(255,89,100,.45)}
+  .mode-btn:active{transform:scale(.96)}
+
+  .brush-sizes{flex:none; display:flex; gap:6px; align-items:center}
+  .size-btn{
+    width:42px; height:42px; border-radius:50%; border:3px solid var(--line);
+    background:transparent; display:grid; place-items:center; padding:0;
+  }
+  .size-btn i{display:block; border-radius:50%; background:var(--ink)}
+  .size-btn.sel{border-color:var(--accent); background:var(--line)}
+  .size-btn:active{transform:scale(.92)}
+
+  .effects{flex:none; display:flex; gap:6px; align-items:center}
+  .effect-btn{
+    width:42px; height:42px; border-radius:50%; border:3px solid var(--line);
+    padding:0; position:relative;
+  }
+  .effect-btn.sel{border-color:#263238; transform:scale(1.1)}
+  @media (prefers-color-scheme: dark){ .effect-btn.sel{border-color:#fff} }
+  .effect-btn:active{transform:scale(.92)}
+
+  .tool{
+    flex:none; border:none; border-radius:16px; padding:7px 10px 6px; min-height:52px;
+    font-weight:900; font-size:12.5px; color:#fff; background:var(--violet);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    box-shadow:0 4px 0 rgba(0,0,0,.18); transition:transform .08s, box-shadow .08s, opacity .15s;
+    white-space:nowrap;
+  }
+  .tool svg{width:21px;height:21px}
+  .tool:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .tool:disabled{opacity:.38; cursor:default}
+  .tool.undo,.tool.redo{background:#4a90d9}
+  .tool.magic{background:var(--accent)}
+  .tool.reset{background:#8a9ba8}
+  .tool.dl{background:var(--teal)}
+  .tool.print{background:#f08c00}
+  .tool.full{background:#3a7bd5}
+
+  /* one single row of colors */
+  .color-row{display:flex; align-items:center; gap:10px}
+  .menu-toggle{
+    flex:none; border:none; border-radius:999px; min-height:48px; padding:8px 15px;
+    background:var(--violet); color:#fff; font-weight:900; font-size:14.5px;
+    display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .menu-toggle:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .menu-toggle svg{width:18px;height:18px; transition:transform .3s ease}
+  body.menu-hidden .menu-toggle svg{transform:rotate(180deg)}
+  .palette{
+    flex:1; min-width:0; display:flex; gap:9px; align-items:center;
+    overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    padding:6px 4px;
+  }
+  .palette::-webkit-scrollbar{display:none}
+  @media (min-width:900px){ .palette{justify-content:center} }
+  .swatch{
+    flex:1 1 44px; min-width:40px; max-width:56px; aspect-ratio:1; border-radius:50%;
+    border:3px solid rgba(0,0,0,.14); padding:0;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.16), 0 3px 7px rgba(0,0,0,.18);
+    transition:transform .12s ease; position:relative;
+  }
+  .swatch:active{transform:scale(.9)}
+  .swatch.sel{border-color:#263238; transform:scale(1.14);
+    box-shadow:0 0 0 3px var(--card), 0 0 0 6px #263238, 0 5px 10px rgba(0,0,0,.25); z-index:1}
+  @media (prefers-color-scheme: dark){ .swatch.sel{box-shadow:0 0 0 3px var(--card),0 0 0 6px #fff} }
+  .swatch.eraser{background:#fff; display:grid; place-items:center; color:#8a9ba8}
+  .swatch.eraser svg{width:55%;height:55%}
+  .swatch.custom{background:conic-gradient(#ff5964,#ffb703,#8ac926,#00a896,#4a90d9,#7b5ea7,#ff5964)}
+
+  /* ---------- gallery overlay ---------- */
+  .gallery-back{
+    position:fixed; inset:0; background:rgba(20,35,48,.6); z-index:50;
+    display:none; padding:16px;
+  }
+  .gallery-back.open{display:block}
+  .gallery-panel{
+    background:var(--card); color:var(--ink); border-radius:26px; box-shadow:var(--shadow);
+    max-width:980px; margin:0 auto; height:100%; display:flex; flex-direction:column; padding:18px;
+  }
+  .gallery-head{display:flex; align-items:center; gap:12px; flex:none}
+  .gallery-head h2{font-family:"Baloo 2",cursive; margin:0; font-size:clamp(22px,4vw,30px); line-height:1.05}
+  .gallery-close{
+    margin-left:auto; flex:none; width:48px; height:48px; border-radius:50%; border:none;
+    background:var(--accent); color:#fff; display:grid; place-items:center;
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .gallery-close:active{transform:scale(.92)}
+  .gallery-close svg{width:24px;height:24px}
+  .gallery-hint{flex:none; margin:8px 2px 14px; font-size:14.5px; line-height:1.45; color:var(--muted); font-weight:700}
+  .gallery{
+    flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:13px; align-content:start; padding:2px; overflow-x:hidden;
+  }
+  .gallery>*{min-width:0}
+  @media (max-width:560px){ .gallery{grid-template-columns:repeat(3,1fr); gap:9px} }
+  .thumb{
+    background:var(--card); border:4px solid var(--line); border-radius:20px; padding:8px 8px 10px;
+    text-align:center; color:var(--ink); transition:transform .12s ease, border-color .12s ease;
+  }
+  .thumb:active{transform:scale(.96)}
+  .thumb.sel{border-color:var(--accent)}
+  .thumb .art{background:#fff; border-radius:13px; overflow:hidden; pointer-events:none; display:block}
+  .thumb svg{display:block; width:100%; height:auto}
+  .thumb svg .r,.album-card svg .r{fill:#fff; stroke:#263238; stroke-width:9; stroke-linejoin:round; stroke-linecap:round}
+  .album-card svg .d{fill:none; stroke:#263238; stroke-width:6; stroke-linecap:round}
+  .album-card svg .pupil{fill:#263238} .album-card svg .shine{fill:#fff}
+  .thumb svg .d{fill:none; stroke:#263238; stroke-width:6; stroke-linecap:round}
+  .thumb svg .pupil{fill:#263238}
+  .thumb svg .shine{fill:#fff}
+  .thumb .name{display:block; font-family:"Baloo 2",cursive; font-size:16px; line-height:1.1; margin-top:8px}
+  .thumb .meta{display:block; font-size:12.5px; font-weight:900; color:var(--muted); margin-top:2px}
+  .thumb .done{display:inline-block; margin-top:5px; background:var(--teal); color:#fff; font-size:11.5px; font-weight:900; border-radius:999px; padding:2px 9px}
+  .gallery-foot{flex:none; margin:14px 2px 0; text-align:center; font-weight:800; font-size:13px; color:var(--muted)}
+  .gallery-back-btn{flex:none; width:48px; height:48px; border-radius:50%; border:none; background:var(--line);
+    color:var(--ink); display:grid; place-items:center; box-shadow:0 4px 0 rgba(0,0,0,.14)}
+  .gallery-back-btn:active{transform:scale(.92)}
+  .gallery-back-btn svg{width:24px;height:24px}
+  .gallery-back-btn[hidden]{display:none}
+  .gift-banner{flex:none; display:flex; align-items:center; gap:11px; margin:0 0 12px; padding:11px 15px;
+    border-radius:18px; background:linear-gradient(120deg,#0b7a55,#00a896); color:#fff;
+    font-weight:900; font-size:15px; line-height:1.35; box-shadow:0 5px 14px rgba(0,120,90,.35)}
+  .gift-banner svg{width:30px;height:30px;flex:none}
+  .gift-banner[hidden]{display:none}
+  .filter-row{flex:none; display:flex; gap:8px; margin:0 0 13px; flex-wrap:wrap}
+  .filter-row[hidden]{display:none}
+  .filter-chip{border:3px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px;
+    padding:7px 16px; font-weight:900; font-size:14.5px; min-height:42px}
+  .filter-chip.sel{background:var(--accent); border-color:var(--accent); color:#fff}
+  .filter-chip:active{transform:scale(.95)}
+  .album-card{position:relative; background:var(--card); border:4px solid var(--line); border-radius:20px;
+    padding:8px 8px 11px; text-align:center; color:var(--ink); transition:transform .12s ease,border-color .12s ease}
+  .album-card:active{transform:scale(.96)}
+  .album-card.sel{border-color:var(--accent)}
+  .album-card .cover{display:block; width:100%; max-width:100%; aspect-ratio:360/509; object-fit:cover; object-position:top;
+    border-radius:13px; pointer-events:none; background:#fff}
+  .album-card .name{display:block; font-family:"Baloo 2",cursive; font-size:16.5px; line-height:1.12; margin-top:8px}
+  .album-card .meta{display:block; font-size:12.5px; font-weight:900; color:var(--muted); margin-top:3px}
+  .badge{display:inline-block; margin-top:7px; font-size:12px; font-weight:900; border-radius:999px; padding:4px 11px; line-height:1.25}
+  .badge.free{background:var(--teal); color:#fff}
+  .badge.gift{background:#0b7a55; color:#fff}
+  .badge.price{background:var(--accent); color:#fff; font-size:13.5px}
+  .badge.preview{background:var(--accent2); color:#5b4300}
+  .lock-dot{position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%;
+    background:rgba(33,48,60,.88); color:#fff; display:grid; place-items:center; box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .lock-dot svg{width:20px;height:20px}
+  .thumb{position:relative}
+  .thumb .plate-img{display:block; width:100%; max-width:100%; aspect-ratio:1024/1448; object-fit:cover; border-radius:13px;
+    background:#fff; pointer-events:none}
+  .thumb.locked .plate-img{filter:saturate(.4)}
+  .thumb .lock-dot{top:16px; right:16px}
+  @media (max-width:560px){ .gallery{gap:9px} .album-card .name{font-size:14.5px} .gift-banner{font-size:13.5px}
+    .badge{font-size:11px; padding:4px 8px} .badge.price{font-size:11.5px}
+    .filter-chip{padding:6px 12px; font-size:13.5px} .album-card .meta{font-size:11.5px} }
+  .modal.buy-modal{max-width:460px; padding:18px 20px}
+  .modal.buy-modal img.cover{width:96px; aspect-ratio:360/509; object-fit:cover; object-position:top;
+    border-radius:14px; box-shadow:var(--shadow); margin:0 auto 8px; display:block}
+  .buy-price{font-family:"Baloo 2",cursive; font-size:24px; line-height:1.1; margin:0 0 6px}
+  .buy-price .was{color:var(--muted); font-size:18px}
+  .modal .row button.buy{background:var(--accent)}
+  .modal .row button.free-alt{background:var(--teal)}
+  .buy-note{margin:13px 0 0 !important; font-size:13.5px}
+
+  /* ---------- overlays ---------- */
+  .modal-back{position:fixed; inset:0; background:rgba(20,35,48,.55); display:none; place-items:center; z-index:60; padding:18px}
+  .modal-back.open{display:grid}
+  .modal{background:var(--card); color:var(--ink); border-radius:24px; padding:24px; max-width:380px; width:100%; text-align:center; box-shadow:var(--shadow)}
+  .modal h3{font-family:"Baloo 2",cursive; margin:0 0 8px; font-size:24px}
+  .modal p{margin:0 0 18px; font-weight:700; color:var(--muted); line-height:1.45}
+  .modal .row{display:flex; gap:10px}
+  .modal .row button{flex:1; border:none; border-radius:15px; padding:13px; font-weight:900; font-size:16px; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18); min-height:50px}
+  .modal .yes{background:var(--accent)} .modal .no{background:#8a9ba8}
+  .modal.install-modal{max-width:560px; text-align:left; max-height:92dvh; overflow-y:auto}
+  .modal.install-modal h3{text-align:center}
+  .modal.install-modal .intro{text-align:center}
+  .install-sec{background:var(--line); border-radius:18px; padding:14px 16px 10px; margin:12px 0}
+  .install-sec h4{font-family:"Baloo 2",cursive; margin:0 0 8px; font-size:19px; display:flex; align-items:center; gap:9px}
+  .install-sec .badge{background:var(--teal); color:#fff; font-family:"Nunito",sans-serif;
+    font-size:11.5px; font-weight:900; border-radius:999px; padding:3px 10px}
+  .install-sec ol{margin:0; padding-left:22px}
+  .install-sec li{font-weight:700; line-height:1.5; margin:0 0 7px; font-size:15px}
+  .install-offline{text-align:center; font-weight:900; color:var(--teal); margin:14px 0 4px; line-height:1.45}
+  .download-app{margin:14px 0 4px; text-align:center}
+  .download-app button{border:none; border-radius:16px; padding:14px 18px; min-height:52px; width:100%;
+    background:var(--teal); color:#fff; font-weight:900; font-size:16px; box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .download-app button:disabled{opacity:.55}
+  .download-app p{margin:9px 0 0 !important; font-size:13.5px}
+  .install-warn{background:#fff3cd; color:#5b4300; border:3px solid var(--accent2); border-radius:16px;
+    padding:11px 15px; font-weight:900; line-height:1.45; margin:14px 0 4px !important}
+  .modal .close-row{display:flex; margin-top:16px}
+  .modal .close-row button{flex:1; border:none; border-radius:15px; padding:13px; font-weight:900;
+    font-size:16px; color:#fff; background:var(--accent); box-shadow:0 4px 0 rgba(0,0,0,.18); min-height:50px}
+
+  .celebrate{
+    position:fixed; left:50%; top:14%; transform:translate(-50%,-30px) scale(.9); z-index:70;
+    background:var(--card); color:var(--ink); border-radius:22px; padding:18px 26px; text-align:center;
+    box-shadow:var(--shadow); display:none; max-width:min(92vw,420px);
+  }
+  .celebrate.show{display:block; transform:translate(-50%,0) scale(1); animation:pop-in .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop-in{ from{ transform:translate(-50%,-30px) scale(.9); opacity:0 } to{ transform:translate(-50%,0) scale(1); opacity:1 } }
+  .celebrate .big{font-family:"Baloo 2",cursive; font-size:30px; line-height:1.1}
+  .celebrate p{margin:6px 0 12px; font-weight:800; color:var(--muted)}
+  .celebrate button{border:none; background:var(--teal); color:#fff; font-weight:900; font-size:16px; border-radius:14px; padding:11px 22px; box-shadow:0 4px 0 rgba(0,0,0,.18); min-height:48px}
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:69; overflow:hidden}
+  .confetti i{position:absolute; top:-20px; width:11px; height:16px; border-radius:3px; animation:fall linear forwards}
+  @keyframes fall{ to{ transform:translateY(108dvh) rotate(720deg); opacity:.85 } }
+  @media (prefers-reduced-motion: reduce){
+    .confetti{display:none}
+    *{transition:none !important; animation:none !important}
+  }
+  /* ---------- print sheet: colored or black & white, spelled out ---------- */
+  .modal.print-modal{max-width:430px; text-align:left; max-height:92dvh; overflow-y:auto}
+  .modal.print-modal h3{text-align:center}
+  .modal.print-modal .intro{text-align:center}
+  .print-opt{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+    border:3px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:18px; padding:13px 15px; margin:0 0 11px; min-height:66px;
+    box-shadow:0 4px 0 rgba(0,0,0,.12)}
+  .print-opt:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .print-opt .swatches{display:flex; flex:none}
+  .print-opt .swatches span{width:26px;height:26px;border-radius:50%;border:3px solid #fff;margin-left:-9px;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .print-opt .swatches span:first-child{margin-left:0}
+  .print-opt strong{display:block; font-family:"Baloo 2",cursive; font-size:19px; line-height:1.15}
+  .print-opt small{display:block; font-size:13.5px; font-weight:800; color:var(--muted); line-height:1.35; margin-top:2px}
+  .print-opt.color{border-color:var(--accent)}
+  .print-opt.bw{border-color:#8a9ba8}
+  .print-status{background:#e6f6f1; color:#0b5c46; border-radius:14px; padding:11px 14px;
+    font-weight:900; font-size:14.5px; line-height:1.45; margin:2px 0 10px !important}
+  .print-status[hidden]{display:none}
+  .print-note{font-size:13.5px; text-align:center; margin:2px 0 0 !important}
+  @media (prefers-color-scheme: dark){ .print-status{background:#173b31; color:#b9ecdc} }
+
+  /* ---------- buy sheet explanation ---------- */
+  .modal.buy-modal{max-height:92dvh; overflow-y:auto}
+  .buy-explain{background:var(--line); border-radius:16px; padding:13px 15px; margin:13px 0 0;
+    text-align:left; font-weight:800; font-size:14.5px; line-height:1.5}
+  .buy-explain[hidden]{display:none}
+  .modal.buy-modal p{margin-bottom:12px}
+  .buy-steps{background:var(--line); border-radius:16px; padding:10px 14px 4px; margin:0 0 11px; text-align:left}
+  .buy-steps ol{margin:0; padding-left:22px}
+  .buy-steps li{font-weight:800; font-size:13.5px; line-height:1.4; margin:0 0 5px}
+  .modal .row button.paypal{background:#0070ba}
+  .card-opt{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    border:3px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:16px; padding:9px 14px; margin:10px 0 0; min-height:52px;
+    box-shadow:0 4px 0 rgba(0,0,0,.12)}
+  .card-opt:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .card-opt svg{width:26px;height:26px;flex:none;color:var(--muted)}
+  .card-opt strong{display:block; font-family:"Baloo 2",cursive; font-size:17.5px; line-height:1.15}
+  .card-opt small{display:block; font-size:13px; font-weight:800; color:var(--muted); line-height:1.35}
+  .code-box{margin:12px 0 0; text-align:left}
+  .code-box label{display:block; font-family:"Baloo 2",cursive; font-size:17.5px; margin:0 0 8px}
+  .code-row{display:flex; gap:9px}
+  .code-row input{flex:1; min-width:0; border:3px solid var(--line); border-radius:14px;
+    padding:11px 13px; font-family:inherit; font-weight:900; font-size:16px;
+    text-transform:uppercase; letter-spacing:1px; background:var(--card); color:var(--ink); min-height:50px}
+  .code-row button{flex:none; border:none; border-radius:14px; padding:11px 17px; min-height:50px;
+    background:var(--teal); color:#fff; font-weight:900; font-size:15.5px; box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .code-row button:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .code-status{margin:10px 0 0 !important; font-size:14.5px; text-align:left}
+  .code-status.ok{color:#0b7a55} .code-status.err{color:var(--accent)}
+  .code-status[hidden]{display:none}
+  .badge.unlocked{background:var(--teal); color:#fff}
+  .modal.buy-modal .close-row{display:flex; margin-top:13px}
+  .modal.buy-modal .close-row button{flex:1; border:none; border-radius:15px; padding:12px;
+    font-weight:900; font-size:15.5px; color:#fff; background:#8a9ba8;
+    box-shadow:0 4px 0 rgba(0,0,0,.18); min-height:48px}
+
+  /* ---------- tablet / phone held sideways: tools become a side dock ---------- */
+  @media (orientation:landscape) and (min-width:680px){
+    .app{display:grid; grid-template-columns:minmax(0,1fr) auto;
+      grid-template-rows:auto auto auto auto minmax(0,1fr);
+      grid-template-areas:"top top" "prog prog" "gift gift" "local local" "stage dock"}
+    .topbar{grid-area:top; min-height:48px; padding:6px 14px 4px}
+    .progress-strip{grid-area:prog}
+    .gift-strip{grid-area:gift}
+    .local-banner{grid-area:local}
+    .stage-wrap{grid-area:stage; min-width:0; padding:10px 16px}
+    .dock{grid-area:dock; width:clamp(216px,25vw,296px);
+      border-radius:24px 0 0 24px; box-shadow:-8px 0 26px rgba(33,68,95,.22);
+      padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column}
+    .menu-wrap{max-height:640px; flex:none}
+    .menu-row{flex-wrap:wrap; overflow:visible; justify-content:center; gap:7px; padding:2px 0 12px}
+    .menu-sep{display:none}
+    .mode-switch{flex:1 1 100%}
+    .mode-btn{flex:1; justify-content:center}
+    .brush-sizes,.effects{justify-content:center}
+    .tool{flex:1 1 72px; min-height:54px}
+    .color-row{flex-direction:column; align-items:stretch; gap:9px}
+    .menu-toggle{width:100%; justify-content:center; min-height:44px}
+    .palette{display:grid; grid-template-columns:repeat(4,1fr); overflow:visible;
+      gap:9px; padding:5px 2px; justify-items:center}
+    .swatch{flex:none; width:100%; min-width:0; max-width:54px}
+    .gallery-panel{max-width:1160px}
+    .gallery{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .topbar{min-height:44px; padding:4px 10px 3px}
+    .gift-strip p{font-size:12px}
+    .stage-wrap{padding:7px 12px}
+  }
+  /* short landscape (phone sideways): colors first in the side dock,
+     tools below them, so the palette is never scrolled out of sight */
+  @media (orientation:landscape) and (min-width:680px) and (max-height:520px){
+    .color-row{order:-1}
+    .palette{grid-template-columns:repeat(5,1fr); gap:7px}
+    .swatch{max-width:42px}
+  }
+
+  /* ---------- simulated landscape ----------
+     Some webviews (and phones with auto-rotate locked) never turn the
+     page when the device turns. «Gira / Tablet» then rotates the whole
+     layout 90 degrees itself: the body swaps width/height with the
+     viewport and turns, so holding the phone sideways shows the same
+     side-dock landscape layout as a tablet. Media queries still see
+     the portrait viewport, so the landscape rules are repeated here
+     under body.sim-landscape. Touch coordinates are un-rotated in JS
+     (localPoint), everything else hit-tests normally. */
+  body.sim-landscape{
+    position:fixed; top:0; left:100dvw;
+    width:100dvh; height:100dvw;
+    transform:rotate(90deg); transform-origin:top left;
+    overflow:hidden;
+  }
+  body.sim-landscape .app{height:100%; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto auto minmax(0,1fr);
+    grid-template-areas:"top top" "prog prog" "gift gift" "local local" "stage dock"}
+  body.sim-landscape .topbar{grid-area:top; min-height:48px; padding:6px 14px 4px; gap:8px; flex-wrap:nowrap}
+  body.sim-landscape .page-info{margin:0 auto; order:0; flex:0 1 auto}
+  body.sim-landscape #rotateBtn{order:0; flex:none}
+  body.sim-landscape #galleryBtn,body.sim-landscape #langBtn,
+  body.sim-landscape #installBtn,body.sim-landscape #soundBtn{order:0}
+  body.sim-landscape .page-info h2{font-size:24px}
+  body.sim-landscape .page-count{display:inline-block}
+  body.sim-landscape .progress-strip{grid-area:prog}
+  /* undo the narrow-phone gift-strip wrap: layout width is the long side */
+  body.sim-landscape .gift-strip{grid-area:gift; flex-wrap:nowrap;
+    margin:6px 12px 0; padding:6px 8px 6px 12px; gap:10px}
+  body.sim-landscape .gift-strip p{flex:1; font-size:13px}
+  body.sim-landscape .gift-strip .gift-dl{flex:none; font-size:13.5px; padding:7px 13px}
+  body.sim-landscape .gift-strip .gift-ico{display:grid}
+  body.sim-landscape .local-banner{grid-area:local}
+  body.sim-landscape .stage-wrap{grid-area:stage; min-width:0; padding:8px 16px}
+  body.sim-landscape .dock{grid-area:dock; width:clamp(200px,26dvh,260px);
+    border-radius:24px 0 0 24px; box-shadow:-8px 0 26px rgba(33,68,95,.22);
+    /* the phone's bottom bar sits over the layout's right edge here */
+    padding:12px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) 12px 12px;
+    overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column}
+  body.sim-landscape .menu-wrap{max-height:640px; flex:none}
+  body.sim-landscape.menu-hidden .menu-wrap{max-height:0; opacity:0}
+  body.sim-landscape .menu-row{flex-wrap:wrap; overflow:visible; justify-content:center; gap:7px; padding:2px 0 12px}
+  body.sim-landscape .menu-sep{display:none}
+  body.sim-landscape .mode-switch{flex:1 1 100%}
+  body.sim-landscape .mode-btn{flex:1; justify-content:center}
+  body.sim-landscape .brush-sizes,body.sim-landscape .effects{justify-content:center}
+  body.sim-landscape .tool{flex:1 1 72px; min-height:54px}
+  /* colors first: the dock is only as tall as the phone is wide */
+  body.sim-landscape .color-row{flex-direction:column; align-items:stretch; gap:9px; order:-1}
+  body.sim-landscape .menu-toggle{width:100%; justify-content:center; min-height:44px}
+  body.sim-landscape .palette{display:grid; grid-template-columns:repeat(5,1fr); overflow:visible;
+    gap:7px; padding:5px 2px; justify-items:center}
+  body.sim-landscape .swatch{flex:none; width:100%; min-width:0; max-width:42px}
+  body.sim-landscape .gallery-panel{max-width:1160px}
+  body.sim-landscape .gallery{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:13px}
+  body.sim-landscape .album-card .name{font-size:16.5px}
+  body.sim-landscape .modal.install-modal,
+  body.sim-landscape .modal.print-modal,
+  body.sim-landscape .modal.buy-modal{max-height:92dvw}
+  body.sim-landscape .celebrate{max-width:min(92dvh,420px)}
+  body.sim-landscape .confetti i{animation-name:fall-sim}
+  @keyframes fall-sim{ to{ transform:translateY(108dvw) rotate(720deg); opacity:.85 } }
+
+  @media print{
+    body.sim-landscape{position:static; transform:none; width:auto; height:auto}
+    .topbar,.progress-strip,.gift-strip,.local-banner,.dock,.page-arrow,.chosen-pill,
+    .gallery-back,.modal-back,.celebrate,.confetti{display:none !important}
+    body{background:#fff; overflow:visible}
+    .app{height:auto; display:block}
+    .stage-wrap{padding:0}
+    .stage-box{box-shadow:none; border-radius:0; width:100%; margin:0 auto;
+      print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="dots" aria-hidden="true">
+        <span style="background:#ff5964"></span><span style="background:#ffb703"></span>
+        <span style="background:#00a896"></span><span style="background:#4a90d9"></span>
+      </div>
+      <h1 id="ui-title">Tocca e Colora</h1>
+    </div>
+    <div class="page-info">
+      <h2 id="drawingName"></h2>
+      <span class="age-badge" id="drawingAge"></span>
+      <span class="page-count" id="pageCount"></span>
+      <span class="progress-text" id="progressText"></span>
+    </div>
+    <button class="pillbtn rotate-btn" id="rotateBtn" aria-pressed="false"></button>
+    <button class="pillbtn install-btn" id="installBtn"></button>
+    <button class="pillbtn gallery-btn" id="galleryBtn"></button>
+    <button class="pillbtn" id="soundBtn" aria-pressed="true"></button>
+    <button class="pillbtn" id="langBtn">EN</button>
+  </div>
+  <div class="progress-strip" aria-hidden="true"><i id="progressBar"></i></div>
+  <div class="gift-strip" id="giftStrip" hidden>
+    <span class="gift-ico" id="giftStripIco" aria-hidden="true"></span>
+    <p id="giftStripText"></p>
+    <button class="gift-dl" id="giftDownloadBtn"></button>
+    <button class="gift-x" id="giftStripClose"></button>
+  </div>
+  <div class="local-banner" id="localBanner" role="alert" hidden>
+    <strong id="localTitle"></strong><span id="localText"></span>
+  </div>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="chosen-pill"><span class="chip" id="chosenChip"></span><span id="chosenName"></span></div>
+    <button class="page-arrow prev" id="prevBtn" aria-label="Disegno precedente"></button>
+    <div class="stage-box" id="stageBox">
+      <svg id="stage" viewBox="0 0 600 600" role="img" aria-label="Tavola da colorare"></svg>
+      <div class="plate-wrap" id="plateWrap" hidden>
+        <canvas id="colorCanvas" width="1024" height="1448"></canvas>
+        <canvas id="brushCanvas" width="1024" height="1448"></canvas>
+        <img id="plateImg" alt="">
+        <div class="plate-loading" id="plateLoading" hidden>
+          <div class="plate-loading-box">
+            <p id="plateLoadingText"></p>
+            <p class="sub" id="plateLoadingSub" hidden></p>
+            <button class="plate-retry" id="plateRetry" hidden></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="page-arrow next" id="nextBtn" aria-label="Disegno successivo"></button>
+  </main>
+
+  <div class="dock">
+    <div class="menu-wrap" id="menuWrap">
+      <div class="menu-row" role="toolbar" aria-label="Strumenti">
+        <div class="mode-switch" role="group" aria-label="Modalità">
+          <button class="mode-btn" id="fillModeBtn"></button>
+          <button class="mode-btn" id="brushModeBtn"></button>
+        </div>
+        <div class="brush-sizes" id="brushSizes" role="group" aria-label="Dimensione pennello"></div>
+        <div class="menu-sep" aria-hidden="true"></div>
+        <div class="effects" id="effects" role="group" aria-label="Effetto"></div>
+        <div class="menu-sep" aria-hidden="true"></div>
+        <button class="tool undo" id="undoBtn"></button>
+        <button class="tool redo" id="redoBtn"></button>
+        <button class="tool magic" id="magicBtn"></button>
+        <button class="tool reset" id="resetBtn"></button>
+        <button class="tool dl" id="dlBtn"></button>
+        <button class="tool print" id="printBtn"></button>
+        <button class="tool full" id="fullBtn"></button>
+      </div>
+    </div>
+    <div class="color-row">
+      <button class="menu-toggle" id="menuToggle" aria-expanded="true"></button>
+      <div class="palette" id="palette" role="group" aria-label="Colori"></div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery-back" id="galleryBack" role="dialog" aria-modal="true" aria-labelledby="ui-gallery">
+  <div class="gallery-panel">
+    <div class="gallery-head">
+      <button class="gallery-back-btn" id="galleryBackBtn" hidden></button>
+      <h2 id="ui-gallery">Scegli un album</h2>
+      <button class="gallery-close" id="galleryClose" aria-label="Chiudi"></button>
+    </div>
+    <p class="gallery-hint" id="ui-hint"></p>
+    <div class="local-banner in-gallery" id="galleryLocal" role="alert" hidden>
+      <strong id="galleryLocalTitle"></strong><span id="galleryLocalText"></span>
+    </div>
+    <div class="gift-banner" id="giftBanner"></div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="gallery" id="gallery"></div>
+    <p class="gallery-foot" id="ui-footer"></p>
+  </div>
+</div>
+
+<div class="modal-back" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal">
+    <h3 id="resetTitle"></h3>
+    <p id="resetText"></p>
+    <div class="row">
+      <button class="no" id="resetNo"></button>
+      <button class="yes" id="resetYes"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+  <div class="modal print-modal">
+    <h3 id="printTitle"></h3>
+    <p class="intro" id="printIntro"></p>
+    <button class="print-opt color" id="printColorBtn">
+      <span class="swatches" aria-hidden="true"><span style="background:#ff5964"></span><span style="background:#ffb703"></span><span style="background:#00a896"></span><span style="background:#4a90d9"></span></span>
+      <span><strong id="printColorTitle"></strong><small id="printColorSub"></small></span>
+    </button>
+    <button class="print-opt bw" id="printBlankBtn">
+      <span class="swatches" aria-hidden="true"><span style="background:#fff"></span><span style="background:#263238"></span></span>
+      <span><strong id="printBlankTitle"></strong><small id="printBlankSub"></small></span>
+    </button>
+    <p class="print-status" id="printStatus" role="status" hidden></p>
+    <p class="print-note" id="printNote"></p>
+    <div class="close-row"><button id="printClose"></button></div>
+  </div>
+</div>
+
+<div class="modal-back" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal install-modal">
+    <h3 id="installTitle"></h3>
+    <p class="intro" id="installIntro"></p>
+    <div class="download-app" id="downloadAppBox">
+      <button id="downloadAppBtn"></button>
+      <p id="downloadAppNote"></p>
+    </div>
+    <p class="install-warn" id="installWarn"></p>
+    <div id="installSections"></div>
+    <p class="install-offline" id="installOffline"></p>
+    <div class="close-row"><button id="installClose"></button></div>
+  </div>
+</div>
+
+<div class="modal-back" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+  <div class="modal buy-modal">
+    <img class="cover" id="buyCover" alt="">
+    <h3 id="buyTitle"></h3>
+    <p class="buy-price" id="buyPrice"></p>
+    <p id="buyText"></p>
+    <div class="buy-steps"><ol id="buySteps"></ol></div>
+    <div class="row">
+      <button class="free-alt" id="buyFreeBtn"></button>
+      <button class="buy paypal" id="buyBtn"></button>
+    </div>
+    <div class="code-box">
+      <label for="codeInput" id="codeLabel"></label>
+      <div class="code-row">
+        <input id="codeInput" type="text" autocomplete="off" autocapitalize="characters"
+          spellcheck="false" placeholder="XXXX-XXXX" maxlength="12">
+        <button id="codeBtn"></button>
+      </div>
+      <p class="code-status" id="codeStatus" role="status" hidden></p>
+    </div>
+    <button class="card-opt" id="cardBtn" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>
+      <span><strong id="cardTitle"></strong><small id="cardSub"></small></span>
+    </button>
+    <div class="buy-explain" id="buyExplain" hidden></div>
+    <p class="buy-note" id="buyNote"></p>
+    <div class="close-row"><button id="buyClose"></button></div>
+  </div>
+</div>
+
+<div class="celebrate" id="celebrate" role="status">
+  <div class="big" id="celebrateTitle"></div>
+  <p id="celebrateText"></p>
+  <button id="celebrateBtn"></button>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<!-- pattern definitions are created here on demand -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="patternDefs"></defs></svg>
+
+<script>
+"use strict";
+/* ============================== drawings ============================== */
+/* Every shape with class "r" is a closed region: tap fills it, and the
+   brush is masked to the visible part of the region it starts in. */
+function star(cx,cy,R,r,n){
+  n=n||5; var pts=[];
+  for(var i=0;i<n*2;i++){
+    var rad=(i%2===0)?R:r, a=Math.PI*i/n-Math.PI/2;
+    pts.push((cx+rad*Math.cos(a)).toFixed(1)+","+(cy+rad*Math.sin(a)).toFixed(1));
+  }
+  return '<polygon class="r" points="'+pts.join(" ")+'"/>';
+}
+function mandala(){
+  var s='<rect class="r" x="0" y="0" width="600" height="600"/>';
+  s+='<circle class="r" cx="300" cy="300" r="262"/>';
+  function petals(n,rBase,len,w,offset){
+    var out="";
+    for(var i=0;i<n;i++){
+      var a=offset+360*i/n;
+      out+='<path class="r" transform="rotate('+a+' 300 300)" d="M300,'+(300-rBase-len)+
+        ' Q'+(300+w)+','+(300-rBase-len*0.45)+' 300,'+(300-rBase)+
+        ' Q'+(300-w)+','+(300-rBase-len*0.45)+' 300,'+(300-rBase-len)+' Z"/>';
+    }
+    return out;
+  }
+  function dots(n,rad,r,offset){
+    var out="";
+    for(var i=0;i<n;i++){
+      var a=(offset+360*i/n)*Math.PI/180;
+      out+='<circle class="r" cx="'+(300+rad*Math.cos(a)).toFixed(1)+'" cy="'+(300+rad*Math.sin(a)).toFixed(1)+'" r="'+r+'"/>';
+    }
+    return out;
+  }
+  s+=petals(16,196,58,30,0);
+  s+=dots(16,232,13,11.25);
+  s+='<circle class="r" cx="300" cy="300" r="196"/>';
+  s+=petals(12,128,60,36,15);
+  s+=dots(12,166,12,0);
+  s+='<circle class="r" cx="300" cy="300" r="128"/>';
+  s+=petals(8,66,54,34,0);
+  s+='<circle class="r" cx="300" cy="300" r="66"/>';
+  s+=petals(8,26,36,20,22.5);
+  s+='<circle class="r" cx="300" cy="300" r="27"/>';
+  return s;
+}
+
+var DRAWINGS=[
+{ id:"pesce", age:"2–4", level:{it:"Facilissimo",en:"Super easy"},
+  name:{it:"Il Pesciolino",en:"The Little Fish"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<path class="r" d="M0,500 Q150,460 300,500 Q450,540 600,500 L600,600 L0,600 Z"/>'+
+  '<path class="r" d="M60,520 Q40,420 70,340 Q95,420 88,520 Z"/>'+
+  '<path class="r" d="M520,520 Q500,430 528,360 Q552,430 546,520 Z"/>'+
+  '<circle class="r" cx="110" cy="140" r="34"/><circle class="r" cx="175" cy="85" r="24"/><circle class="r" cx="490" cy="120" r="28"/>'+
+  '<polygon class="r" points="185,300 75,195 75,405"/>'+
+  '<path class="r" d="M165,300 Q300,155 475,300 Q300,445 165,300 Z"/>'+
+  '<circle class="r" cx="300" cy="245" r="34"/><circle class="r" cx="355" cy="340" r="28"/><circle class="r" cx="255" cy="355" r="22"/>'+
+  '<ellipse class="r" cx="330" cy="315" rx="58" ry="34" transform="rotate(-25 330 315)"/>'+
+  '<circle class="r" cx="420" cy="268" r="30"/><circle class="pupil" cx="420" cy="268" r="13"/><circle class="shine" cx="425" cy="262" r="4.5"/>'+
+  '<ellipse class="r" cx="472" cy="322" rx="20" ry="30"/>'
+},
+{ id:"casa", age:"3–5", level:{it:"Facile",en:"Easy"},
+  name:{it:"La Casa e il Sole",en:"House and Sun"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<circle class="r" cx="105" cy="105" r="58"/>'+
+  '<path class="d" d="M105,22 L105,2 M105,188 L105,208 M22,105 L2,105 M188,105 L208,105 M47,47 L33,33 M163,47 L177,33 M47,163 L33,177 M163,163 L177,177"/>'+
+  '<path class="r" d="M360,120 Q360,78 410,78 Q432,48 472,62 Q512,48 528,82 Q562,92 552,122 Q546,146 505,146 L400,146 Q362,146 360,120 Z"/>'+
+  '<path class="r" d="M0,470 Q200,435 400,465 Q520,482 600,465 L600,600 L0,600 Z"/>'+
+  '<rect class="r" x="408" y="205" width="42" height="80" rx="6"/>'+
+  '<rect class="r" x="180" y="300" width="240" height="190" rx="8"/>'+
+  '<polygon class="r" points="150,305 300,185 450,305"/>'+
+  '<rect class="r" x="268" y="385" width="64" height="105" rx="28"/>'+
+  '<circle class="pupil" cx="318" cy="440" r="6"/>'+
+  '<rect class="r" x="205" y="340" width="52" height="52" rx="8"/><path class="d" d="M231,340 L231,392 M205,366 L257,366"/>'+
+  '<rect class="r" x="345" y="340" width="52" height="52" rx="8"/><path class="d" d="M371,340 L371,392 M345,366 L397,366"/>'+
+  '<path class="r" d="M268,490 L332,490 L365,600 L235,600 Z"/>'+
+  '<rect class="r" x="492" y="385" width="34" height="95" rx="10"/>'+
+  '<circle class="r" cx="509" cy="320" r="72"/><circle class="r" cx="462" cy="355" r="42"/><circle class="r" cx="556" cy="355" r="42"/>'+
+  '<circle class="r" cx="90" cy="520" r="17"/><circle class="r" cx="140" cy="548" r="15"/><circle class="r" cx="470" cy="540" r="16"/>'+
+  '<path class="d" d="M90,537 L90,568 M140,563 L140,588 M470,556 L470,585"/>'
+},
+{ id:"tartaruga", age:"3–5", level:{it:"Facile",en:"Easy"},
+  name:{it:"La Tartaruga",en:"The Turtle"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<circle class="r" cx="510" cy="95" r="50"/>'+
+  '<path class="r" d="M60,115 Q60,80 100,80 Q118,55 150,66 Q182,55 194,82 Q222,90 214,116 Q208,136 175,136 L95,136 Q62,136 60,115 Z"/>'+
+  '<path class="r" d="M0,480 Q200,450 400,475 Q520,490 600,475 L600,600 L0,600 Z"/>'+
+  '<ellipse class="r" cx="150" cy="470" rx="58" ry="34"/><ellipse class="r" cx="390" cy="470" rx="58" ry="34"/>'+
+  '<polygon class="r" points="95,395 45,425 100,440"/>'+
+  '<circle class="r" cx="492" cy="365" r="56"/>'+
+  '<circle class="r" cx="505" cy="352" r="17"/><circle class="pupil" cx="505" cy="352" r="8"/><circle class="shine" cx="508" cy="348" r="3"/>'+
+  '<path class="d" d="M512,392 Q530,398 542,385"/>'+
+  '<path class="r" d="M95,445 Q95,250 275,245 Q455,250 455,445 Z"/>'+
+  '<path class="r" d="M95,445 Q275,485 455,445 L455,470 Q275,510 95,470 Z"/>'+
+  '<polygon class="r" points="275,300 345,340 330,420 220,420 205,340"/>'+
+  '<circle class="r" cx="160" cy="345" r="34"/><circle class="r" cx="392" cy="345" r="34"/><circle class="r" cx="275" cy="360" r="30"/>'+
+  '<circle class="r" cx="105" cy="545" r="16"/><circle class="r" cx="520" cy="540" r="16"/>'+
+  '<path class="d" d="M105,561 L105,590 M520,556 L520,585"/>'
+},
+{ id:"gufo", age:"4–6", level:{it:"Facile",en:"Easy"},
+  name:{it:"Il Gufo",en:"The Owl"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<path class="r" d="M508,60 Q440,95 448,165 Q455,232 522,262 Q452,268 408,208 Q368,152 392,92 Q412,42 508,60 Z"/>'+
+  star(105,95,34,15)+star(190,170,26,11)+star(85,225,24,10)+
+  '<path class="r" d="M30,478 Q300,438 570,478 L570,522 Q300,486 30,522 Z"/>'+
+  '<ellipse class="r" cx="105" cy="440" rx="46" ry="24" transform="rotate(-28 105 440)"/>'+
+  '<ellipse class="r" cx="500" cy="442" rx="46" ry="24" transform="rotate(28 500 442)"/>'+
+  '<ellipse class="r" cx="160" cy="468" rx="38" ry="20" transform="rotate(18 160 468)"/>'+
+  '<polygon class="r" points="196,150 232,215 168,222"/>'+
+  '<polygon class="r" points="404,150 368,215 432,222"/>'+
+  '<path class="r" d="M300,140 Q425,140 425,300 Q425,465 300,465 Q175,465 175,300 Q175,140 300,140 Z"/>'+
+  '<path class="r" d="M185,255 Q140,340 185,440 Q225,395 222,320 Q220,272 185,255 Z"/>'+
+  '<path class="r" d="M415,255 Q460,340 415,440 Q375,395 378,320 Q380,272 415,255 Z"/>'+
+  '<ellipse class="r" cx="300" cy="372" rx="82" ry="88"/>'+
+  '<path class="d" d="M262,338 Q275,352 288,338 M312,338 Q325,352 338,338 M262,378 Q275,392 288,378 M312,378 Q325,392 338,378 M287,416 Q300,430 313,416"/>'+
+  '<circle class="r" cx="248" cy="238" r="47"/><circle class="r" cx="352" cy="238" r="47"/>'+
+  '<circle class="r" cx="248" cy="238" r="24"/><circle class="r" cx="352" cy="238" r="24"/>'+
+  '<circle class="pupil" cx="248" cy="238" r="10"/><circle class="pupil" cx="352" cy="238" r="10"/>'+
+  '<circle class="shine" cx="252" cy="233" r="3.5"/><circle class="shine" cx="356" cy="233" r="3.5"/>'+
+  '<polygon class="r" points="300,272 278,296 322,296"/>'+
+  '<ellipse class="r" cx="252" cy="472" rx="34" ry="17"/><ellipse class="r" cx="348" cy="472" rx="34" ry="17"/>'
+},
+{ id:"farfalla", age:"4–7", level:{it:"Medio",en:"Medium"},
+  name:{it:"La Farfalla",en:"The Butterfly"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<circle class="r" cx="92" cy="92" r="48"/>'+
+  '<path class="r" d="M420,105 Q420,72 456,72 Q472,48 502,58 Q532,48 542,74 Q568,82 560,106 Q554,126 524,126 L452,126 Q422,126 420,105 Z"/>'+
+  '<path class="r" d="M0,505 Q200,475 400,500 Q520,515 600,500 L600,600 L0,600 Z"/>'+
+  '<ellipse class="r" cx="185" cy="225" rx="118" ry="82" transform="rotate(-32 185 225)"/>'+
+  '<ellipse class="r" cx="415" cy="225" rx="118" ry="82" transform="rotate(32 415 225)"/>'+
+  '<ellipse class="r" cx="200" cy="385" rx="96" ry="72" transform="rotate(28 200 385)"/>'+
+  '<ellipse class="r" cx="400" cy="385" rx="96" ry="72" transform="rotate(-28 400 385)"/>'+
+  '<circle class="r" cx="168" cy="205" r="34"/><circle class="r" cx="432" cy="205" r="34"/>'+
+  '<circle class="r" cx="215" cy="392" r="27"/><circle class="r" cx="385" cy="392" r="27"/>'+
+  '<circle class="r" cx="105" cy="272" r="19"/><circle class="r" cx="495" cy="272" r="19"/>'+
+  '<ellipse class="r" cx="300" cy="330" rx="34" ry="118"/>'+
+  '<circle class="r" cx="300" cy="185" r="42"/>'+
+  '<circle class="pupil" cx="285" cy="180" r="6"/><circle class="pupil" cx="315" cy="180" r="6"/>'+
+  '<path class="d" d="M282,202 Q300,216 318,202"/>'+
+  '<path class="d" d="M282,152 Q245,105 205,98 M318,152 Q355,105 395,98"/>'+
+  '<circle class="r" cx="200" cy="97" r="15"/><circle class="r" cx="400" cy="97" r="15"/>'+
+  '<circle class="r" cx="92" cy="478" r="17"/><circle class="r" cx="66" cy="500" r="17"/><circle class="r" cx="118" cy="500" r="17"/><circle class="r" cx="92" cy="496" r="15"/>'+
+  '<circle class="r" cx="508" cy="468" r="17"/><circle class="r" cx="482" cy="490" r="17"/><circle class="r" cx="534" cy="490" r="17"/><circle class="r" cx="508" cy="486" r="15"/>'+
+  '<path class="d" d="M92,512 L92,565 M508,502 L508,560"/>'
+},
+{ id:"elefante", age:"5–7", level:{it:"Medio",en:"Medium"},
+  name:{it:"L\u2019Elefante",en:"The Elephant"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<circle class="r" cx="92" cy="92" r="46"/>'+
+  '<path class="r" d="M330,100 Q330,68 368,68 Q384,44 416,54 Q448,44 458,70 Q486,78 478,102 Q472,122 440,122 L362,122 Q332,122 330,100 Z"/>'+
+  '<path class="r" d="M0,495 Q200,468 400,490 Q520,503 600,490 L600,600 L0,600 Z"/>'+
+  '<rect class="r" x="168" y="385" width="60" height="118" rx="22"/>'+
+  '<rect class="r" x="262" y="395" width="60" height="108" rx="22"/>'+
+  '<rect class="r" x="352" y="385" width="60" height="118" rx="22"/>'+
+  '<path class="r" d="M128,300 Q88,360 98,445 Q104,478 126,470 Q118,395 142,335 Z"/>'+
+  '<ellipse class="r" cx="290" cy="315" rx="172" ry="128"/>'+
+  '<path class="r" d="M205,225 L345,225 L330,345 L220,345 Z"/>'+
+  '<circle class="r" cx="275" cy="285" r="30"/>'+
+  '<circle class="r" cx="448" cy="272" r="96"/>'+
+  '<ellipse class="r" cx="408" cy="282" rx="54" ry="76" transform="rotate(12 408 282)"/>'+
+  '<path class="r" d="M505,300 Q568,345 548,445 Q538,492 500,482 Q488,478 494,458 Q518,385 472,345 Z"/>'+
+  '<path class="r" d="M512,368 Q545,392 538,428 Q512,420 498,392 Z"/>'+
+  '<circle class="r" cx="472" cy="248" r="19"/><circle class="pupil" cx="472" cy="248" r="9"/><circle class="shine" cx="475" cy="244" r="3"/>'+
+  '<path class="d" d="M182,492 Q196,480 210,492 M276,492 Q290,480 304,492 M366,492 Q380,480 394,492"/>'+
+  '<circle class="r" cx="80" cy="545" r="15"/><circle class="r" cx="530" cy="548" r="15"/>'
+},
+{ id:"natale", age:"5–8", level:{it:"Medio",en:"Medium"},
+  name:{it:"L\u2019Albero di Natale",en:"The Christmas Tree"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  '<path class="r" d="M112,55 Q55,85 62,145 Q68,202 128,228 Q62,232 28,178 Q-2,130 22,82 Q42,40 112,55 Z"/>'+
+  star(508,92,32,14)+star(448,175,24,10)+
+  '<path class="r" d="M0,505 Q200,478 400,500 Q520,512 600,500 L600,600 L0,600 Z"/>'+
+  '<rect class="r" x="272" y="445" width="56" height="70" rx="8"/>'+
+  '<polygon class="r" points="300,205 425,360 175,360"/>'+
+  '<polygon class="r" points="300,140 395,275 205,275"/>'+
+  '<polygon class="r" points="300,78 362,195 238,195"/>'+
+  star(300,62,38,16)+
+  '<path class="d" d="M252,168 Q300,196 348,168 M228,248 Q300,282 372,248 M205,332 Q300,370 395,332"/>'+
+  '<circle class="r" cx="300" cy="140" r="17"/><circle class="r" cx="262" cy="225" r="18"/><circle class="r" cx="340" cy="225" r="18"/>'+
+  '<circle class="r" cx="300" cy="300" r="19"/><circle class="r" cx="238" cy="318" r="17"/><circle class="r" cx="364" cy="318" r="17"/>'+
+  '<rect class="r" x="118" y="478" width="86" height="72" rx="8"/><rect class="r" x="150" y="478" width="22" height="72"/>'+
+  '<rect class="r" x="108" y="458" width="106" height="26" rx="9"/>'+
+  '<rect class="r" x="402" y="488" width="76" height="62" rx="8"/><rect class="r" x="430" y="488" width="20" height="62"/>'+
+  '<rect class="r" x="393" y="470" width="94" height="24" rx="9"/>'+
+  '<circle class="r" cx="88" cy="300" r="13"/><circle class="r" cx="512" cy="300" r="13"/><circle class="r" cx="140" cy="400" r="12"/><circle class="r" cx="468" cy="405" r="12"/>'
+},
+{ id:"razzo", age:"6–9", level:{it:"Impegnativo",en:"Challenging"},
+  name:{it:"Il Razzo nello Spazio",en:"Rocket in Space"},
+  svg:
+  '<rect class="r" x="0" y="0" width="600" height="600"/>'+
+  star(88,88,30,13)+star(512,80,34,15)+star(90,300,24,10)+star(520,320,26,11)+star(150,470,22,9)+
+  '<circle class="r" cx="478" cy="205" r="52"/>'+
+  '<ellipse class="r" cx="478" cy="222" rx="92" ry="24" transform="rotate(-16 478 222)"/>'+
+  '<circle class="r" cx="112" cy="195" r="40"/>'+
+  '<circle class="r" cx="98" cy="182" r="11"/><circle class="r" cx="128" cy="210" r="9"/>'+
+  '<path class="r" d="M238,395 Q165,455 158,545 Q225,520 262,460 Z"/>'+
+  '<path class="r" d="M362,395 Q435,455 442,545 Q375,520 338,460 Z"/>'+
+  '<path class="r" d="M300,55 Q385,155 378,330 Q375,430 345,468 L255,468 Q225,430 222,330 Q215,155 300,55 Z"/>'+
+  '<path class="r" d="M300,55 Q352,118 370,205 L230,205 Q248,118 300,55 Z"/>'+
+  '<path class="r" d="M226,395 L374,395 L362,468 L238,468 Z"/>'+
+  '<circle class="r" cx="300" cy="288" r="52"/><circle class="r" cx="300" cy="288" r="36"/>'+
+  '<circle class="shine" cx="284" cy="270" r="10"/>'+
+  '<path class="r" d="M258,468 Q300,600 342,468 Q322,492 300,492 Q278,492 258,468 Z"/>'+
+  '<path class="r" d="M280,468 Q300,548 320,468 Q310,482 300,482 Q290,482 280,468 Z"/>'+
+  '<circle class="r" cx="480" cy="478" r="17"/><circle class="r" cx="120" cy="545" r="14"/>'
+},
+{ id:"mandala", age:"8–11", level:{it:"Mandala",en:"Mandala"},
+  name:{it:"Mandala Fiore",en:"Flower Mandala"},
+  svg: mandala()
+}
+];
+
+/* ============================== albums ============================== */
+/* 31 albums, 50 plates each. Christmas albums (freeFull) are complete
+   and free until January 6; every other album gives its first 12 plates
+   free as a preview and the complete 50-plate album costs 0.99 euro.
+   Only the free plates ship inside the app at full size; locked plates
+   13-50 are small preview thumbs behind the buy sheet. */
+var ALBUMS=[{"id":"animali","it":"Animali del Mondo","en":"Animals of the World","age":"3–5","freeFull":false,"total":50,"free":12,"names":["Elefante","Leone","Giraffa","Zebra","Ippopotamo","Rinoceronte","Scimmia","Panda","Koala","Canguro","Pinguino","Orso polare","Volpe","Gufo","Cerbiatto","Coniglio","Tartaruga marina","Rana","Farfalla","Balena","Delfino","Pappagallo","Coccodrillo","Fenicottero","Tigre","Orso bruno","Lupo","Scoiattolo","Riccio","Tartaruga","Cammello","Alpaca","Bradipo","Lemure","Suricati","Ghepardo","Bufalo","Gorilla","Orango","Tucano","Struzzo","Pavone","Cigno","Pipistrello","Aquila","Serpente","Camaleonte","Lontra","Castoro","Procione"]},{"id":"primi-disegni","it":"Primi Disegni","en":"My First Colouring Book","age":"2–4","freeFull":false,"total":50,"free":12,"names":["Sole","Luna","Stella","Cuore","Casa","Albero","Fiore","Mela","Banana","Fragola","Cane","Gatto","Uccello","Pesce","Farfalla","Palla","Auto","Treno","Barca","Gelato","Ombrello","Scarpa","Libro","Orologio","Nuvola","Arcobaleno","Pera","Arancia","Uva","Carota","Fungo","Ape","Lumaca","Tartaruga","Coniglio","Pulcino","Aereo","Autobus","Bicicletta","Palloncino","Aquilone","Cappello","Calzino","Tazza","Chiave","Campana","Candela","Regalo","Torta","Biscotto"]},{"id":"stagioni","it":"Le Quattro Stagioni","en":"The Four Seasons","age":"4–6","freeFull":false,"total":50,"free":12,"names":["Primavera fiore","Primavera farfalla","Primavera pulcino","Primavera arcobaleno","Primavera albero in fiore","Primavera aquilone","Estate spiaggia","Estate gelato","Estate barca","Estate castello di sabbia","Estate anguria","Estate pesci","Autunno foglie","Autunno zucca","Autunno gufo","Autunno funghi","Autunno scoiattolo","Autunno pioggia","Inverno pupazzo di neve","Inverno fiocco di neve","Inverno slitta","Inverno pinguino","Inverno abete innevato","Inverno cioccolata calda","Primavera tulipani","Primavera nido e rondini","Primavera api e fiori","Primavera picnic","Primavera annaffiatoio e germoglio","Primavera pioggia","Primavera coccinella","Estate limonata","Estate tavola da surf","Estate fragole","Estate girasole","Estate salvagente","Estate tenda da campeggio","Estate lucciole","Autunno castagne","Autunno vendemmia","Autunno cesta di mele","Autunno riccio tra le foglie","Autunno albero nel vento","Autunno tazza di tè","Inverno sci","Inverno pattini sul ghiaccio","Inverno sciarpa e guanti","Inverno orso in letargo","Inverno casetta innevata","Inverno lanterna nella neve"]},{"id":"fattoria","it":"Fattoria e Campagna","en":"Farm and Countryside","age":"4–6","freeFull":false,"total":50,"free":12,"names":["Mucca","Maiale","Cavallo","Pecora","Capra","Gallina","Gallo","Pulcini","Anatra","Coniglio","Cane pastore","Gatto del fienile","Trattore","Fienile","Mulino a vento","Spaventapasseri","Orto e carote","Girasoli","Meleto","Api e alveare","Stagno","Colline e casa di campagna","Carretta di fieno","Mercato contadino","Asino","Tacchino","Oca","Vitello","Agnello","Pony","Maialini","Pecore al pascolo","Pozzo","Ponte sul ruscello","Zucche nell'orto","Campo di grano","Stalla","Vigneto","Olivo","Cipressi e colline","Rimorchio","Attrezzi da giardino","Annaffiatoio e vasi","Cesta di uova","Secchio di latte","Rondini sul tetto","Riccio in giardino","Farfalle nel prato","Arcobaleno sulla fattoria","Alba sulla fattoria"]},{"id":"mare","it":"Mare e Animali Marini","en":"Sea and Ocean Animals","age":"5–7","freeFull":false,"total":50,"free":12,"names":["Delfino","Balena","Squalo","Tartaruga marina","Polpo","Medusa","Cavalluccio marino","Stella marina","Granchio","Aragosta","Pesce pagliaccio","Pesce palla","Pesce angelo","Manta","Foca","Tricheco","Leone marino","Narvalo","Orca","Calamaro","Ostrica con la perla","Riccio di mare","Barriera corallina","Faro e barca a vela","Squalo balena","Squalo martello","Pesce spada","Pesce luna","Pesce leone","Pesce chirurgo","Murena","Capodoglio","Beluga","Lontra marina","Pinguino imperatore","Pellicano","Gabbiano","Granchio eremita","Gambero","Conchiglia","Anemone di mare","Foresta di alghe","Grotta marina","Relitto e tesoro","Sommergibile","Palombaro","Ancora","Isola con la palma","Onde del mare","Porto e peschereccio"]},{"id":"dinosauri","it":"Dinosauri e Preistoria","en":"Dinosaurs and Prehistory","age":"5–8","freeFull":false,"total":50,"free":12,"names":["Tyrannosaurus rex","Triceratopo","Stegosauro","Brachiosauro","Diplodoco","Velociraptor","Anchilosauro","Parasaurolofo","Spinosauro","Allosauro","Iguanodonte","Pachicefalosauro","Dilofosauro","Celofisis","Archaeopteryx","Pteranodonte","Mosasauro","Plesiosauro","Ittiosauro","Dimetrodonte","Mammut lanoso","Smilodonte","Megaterio","Gliptodonte","Argentinosauro","Apatosauro","Maiasaura","Edmontosauro","Coritosauro","Lambeosauro","Protoceratopo","Stiracosauro","Centrosauro","Kentrosauro","Nodosauro","Carnotaurus","Ceratosaurus","Baryonyx","Deinonychus","Oviraptor","Therizinosaurus","Gallimimus","Compsognathus","Quetzalcoatlus","Dimorphodon","Elasmosauro","Archelon","Dunkleosteus","Rinoceronte lanoso","Megaloceros"]},{"id":"geografia","it":"Geografia: Italia ed Europa","en":"Geography: Italy and Europe","age":"6–8","freeFull":false,"total":50,"free":12,"names":["Italia cartina","Italia nord centro sud isole","Roma colosseo","Venezia gondola","Pisa torre pendente","Milano duomo","Firenze duomo","Napoli vesuvio","Sicilia etna","Sardegna nuraghe","Bandiera italia","Europa cartina","Parigi torre eiffel","Barcellona sagrada familia","Berlino porta brandeburgo","Londra big ben","Paesi bassi mulini","Atene partenone","Lisbona tram","Norvegia fiordo","Cervino alpi","Bandiere europa 1","Bandiere europa 2","Bandiere europa 3","Torino mole antonelliana","Bologna due torri","Verona arena","Genova lanterna","Trieste miramare","Palermo teatro massimo","Castel del monte puglia","Assisi basilica san francesco","Lago di garda","Dolomiti tre cime","Fiume po cartina","Capri faraglioni","Madrid puerta de alcalá","Vienna ruota prater","Praga ponte carlo","Budapest parlamento","Amsterdam canali","Bruxelles atomium","Copenaghen nyhavn","Stoccolma gamla stan","Helsinki cattedrale","Islanda vulcano aurora","Dublino ponte arpa","Edimburgo castello","Santorini case cupole","Bandiere europa 4"]},{"id":"storia","it":"Storia per Bambini","en":"History for Kids","age":"7–9","freeFull":false,"total":50,"free":12,"names":["Pitture rupestri","Primi agricoltori","Invenzione della ruota","Scrittura cuneiforme","Stonehenge","Piramidi e sfinge","Scriba egiziano","Partenone grecia","Teatro greco","Olimpiadi antiche","Colosseo roma","Strade romane","Pompei e il vesuvio","Acquedotto romano","Carta in cina","Grande muraglia","Piramide maya","Nave vichinga","Monaci amanuensi","Castello medievale","Cattedrale gotica","Mercato medievale","Viaggio di marco polo","Stampa gutenberg","Machu picchu","Leonardo macchina volante","Cappella sistina","Caravella esplorazioni","Teatro di shakespeare","Telescopio galileo","Mela di newton","Prima mongolfiera","Battello a vapore","Treno a vapore","Prima fotografia","Primo telefono","Lampadina elettrica","Bicicletta","Primo cinema","Radio di marconi","Primo aereo wright","Automobile antica","Penicillina","Televisione anni cinquanta","Primo satellite","Uomo sulla luna","Computer personale","Internet e smartphone","Stazione spaziale","Città verde di domani"]},{"id":"natura","it":"Natura e Scienza","en":"Nature and Science","age":"7–9","freeFull":false,"total":50,"free":12,"names":["Sistema solare","Pianeta terra","Fasi della luna","Ciclo dell'acqua","Fotosintesi","Corpo umano","Scheletro","Cuore","Api impollinazione","Metamorfosi farfalla","Vulcano","Terremoti","Magneti","Elettricita sicura","Riciclo","Foresta","Oceano","Meteo","Arcobaleno","Fossili","Microscopio","Telescopio","Robot","Energia solare eolica","Eclissi","Via lattea","Comete e asteroidi","Razzo e astronauta","Cervello","Cinque sensi","Muscoli","Viaggio del cibo","Germi e mani pulite","Dna","Perché le stagioni","Giorno e notte","Maree","Fiume","Deserto","Foresta pluviale","Artico","Catena alimentare","Mimetismo","Migrazione rondini","Formiche","Ragno e ragnatela","Piante carnivore","Semi e germogli","Stati dell'acqua","Suono e vibrazioni"]},{"id":"citta","it":"Città e Monumenti del Mondo","en":"Cities and Landmarks","age":"8–10","freeFull":false,"total":50,"free":12,"names":["Colosseo roma","Torre eiffel parigi","Big ben londra","Sagrada familia barcellona","Duomo milano","Torre pisa","Ponte rialto venezia","Statua liberta new york","Golden gate san francisco","Cn tower toronto","Cristo rio","Machu picchu","Piramidi giza","Taj mahal","Burj khalifa dubai","Sydney opera house","Monte fuji pagoda","Grande muraglia","Castello neuschwanstein","Acropoli atene","San basilio mosca","Canali amsterdam","Ponte carlo praga","Due torri bologna","Duomo firenze","Mole antonelliana torino","Arena verona","Trulli alberobello","Castel sant'angelo roma","San marco venezia","Arco trionfo parigi","Notre dame parigi","Mont saint michel","Tower bridge londra","Stonehenge","Porta brandeburgo berlino","Atomium bruxelles","Mulini kinderdijk","Torre belem lisbona","Alhambra granada","Parlamento budapest","Santorini","Santa sofia istanbul","Petra giordania","Chichen itza messico","Moai isola pasqua","Angkor wat cambogia","Torii itsukushima giappone","Torri petronas kuala lumpur","Marina bay sands singapore"]},{"id":"inglese","it":"Impara l'Inglese Colorando","en":"Learn English by Colouring","age":"5–7","freeFull":false,"total":50,"free":12,"names":["Cat","Dog","Bird","Fish","Apple","Banana","House","School","Book","Pencil","Sun","Moon","Tree","Flower","Car","Train","Ball","Kite","Cake","Milk","Egg","Bread","Hat","Shoes","Elephant","Lion","Giraffe","Penguin","Butterfly","Rabbit","Cow","Horse","Pig","Sheep","Duck","Strawberry","Ice cream","Boat","Umbrella","Star","Heart","Rainbow","Snowman","Pumpkin","Dolphin","Octopus","Turtle","Backpack","Bicycle","Robot"]},{"id":"spagnolo","it":"Impara lo Spagnolo Colorando","en":"Learn Spanish by Colouring","age":"6–8","freeFull":false,"total":50,"free":12,"names":["Perro","Gato","Pajaro","Pez","Manzana","Platano","Casa","Escuela","Libro","Lapiz","Sol","Luna","Arbol","Flor","Coche","Tren","Pelota","Cometa","Pastel","Leche","Huevo","Pan","Sombrero","Zapatos","Cebra","Mono","Panda","Koala","Canguro","Zorro","Búho","Rana","Ballena","Loro","Cocodrilo","Flamenco","Gallina","Gallo","Cabra","Tractor","Girasoles","Abejas","Tiburón","Cangrejo","Caballito de mar","Medusa","Pollito","Sandía","Setas","Regalo"]},{"id":"francese","it":"Impara il Francese Colorando","en":"Learn French by Colouring","age":"7–9","freeFull":false,"total":50,"free":12,"names":["Chien","Chat","Oiseau","Poisson","Pomme","Banane","Maison","Ecole","Livre","Crayon","Soleil","Lune","Arbre","Fleur","Voiture","Train","Ballon","Cerf volant","Gateau","Lait","Oeuf","Pain","Chapeau","Chaussures","Hippopotame","Rhinocéros","Ours polaire","Faon","Moulin à vent","Épouvantail","Grange","Carottes","Étang","Phoque","Morse","Narval","Orque","Calmar","Homard","Étoile de mer","Phare","Plage","Château de sable","Luge","Sapin","Chocolat chaud","Écureuil","Pluie","Valise","Tente"]},{"id":"tedesco","it":"Impara il Tedesco Colorando","en":"Learn German by Colouring","age":"7–9","freeFull":false,"total":50,"free":12,"names":["Hund","Katze","Vogel","Fisch","Apfel","Banane","Haus","Schule","Buch","Bleistift","Sonne","Mond","Baum","Blume","Auto","Zug","Ball","Drachen","Kuchen","Milch","Ei","Brot","Hut","Schuhe","Weihnachtsbaum","Glocke","Rentier","Schlitten","Maske","Superheld","Taenzerin","Kamel","Besen","Krawatte","Tasse","Fussball","Fledermaus","Hexe","Schloss","Bruecke","Pyramiden","Eiffelturm","Uhr","Luftballon","Kerze","Clown","Zauberer","Pirat","Prinzessin","Gespenst"]},{"id":"mandala-facili","it":"Mandala Facili","en":"Easy Mandalas","age":"8–11","freeFull":false,"total":50,"free":12,"names":["Fiore","Stella","Cuore","Sole","Luna","Foglia","Farfalla","Gufo","Pesce","Uccello","Albero","Arcobaleno","Gatto","Cane","Tartaruga","Ape","Fragola","Mela","Nave","Castello","Mongolfiera","Coccinella","Pinguino","Elefante","Girasole cuori","Rosa stelle","Tulipano rombi","Foglie cerchi","Luna stelle","Farfalle fiori","Petali gocce","Cuori foglie","Stelle rombi","Fiori cuori","Gocce stelle","Rombi foglie","Soli petali","Cerchi farfalle","Foglie cuori","Petali stelle","Cuori gocce","Stelle fiori","Lune rombi","Farfalle cuori","Gocce foglie","Rombi stelle","Fiori gocce","Petali cuori","Soli foglie","Giardino finale"]},{"id":"mandala-complessi","it":"Mandala Complessi","en":"Intricate Mandalas","age":"9–11","freeFull":false,"total":50,"free":12,"names":["Cattedrale","Rosa","Pavone","Lotto","Sole luna","Albero vita","Farfalla","Gufo","Pesce koi","Drago","Fenice","Castello","Giardino","Oceano","Montagna","Stella polare","Girasole","Luna piena","Volpe","Cervo","Cigno","Ape regina","Tartaruga","Elefante","Galassia","Ninfea","Rugiada","Corallo","Vulcano","Foresta","Neve","Arcobaleno","Conchiglia","Lanterna","Giardino segreto","Onda","Vento","Sole nascente","Luna crescente","Stelle cadenti","Fiore ciliegio","Albero antico","Farfalla reale","Cristallo","Fiume","Deserto","Aurora","Tempio","Cometa","Corona"]},{"id":"lettere","it":"Impara le Lettere A–Z","en":"Learn Your ABCs","age":"4–6","freeFull":false,"total":50,"free":12,"names":["A · Astronauta","B · Banana","C · Coccodrillo","D · Delfino","E · Elefante","F · Fiore","G · Giraffa","H · Hamburger","I · Iguana","J · Jeep","K · Koala","L · Leone","M · Montagna","N · Naso","O · Oboe","P · Pinguino","Q · Quaglia","R · Robot","S · Sole","T · Tartaruga","U · Ukulele","V · Violino","W · Waffle","X · Xilofono","Y · Yogurt","Z · Zebra","Vocali","Alfabeto","Minuscole a–m","Minuscole n–z","Maiuscole minuscole a–h","Maiuscole minuscole i–p","Maiuscole minuscole q–z","Trova la A","Trova la M","Trova la S","Colora le vocali","Completa sole","Completa gatto","Completa mela","Completa cane","Completa pesce","Completa casa","Prima lettera 1","Prima lettera 2","Ultima lettera","Parole animali","Parole casa natura","Quante lettere","Il mio nome"]},{"id":"numeri","it":"Numeri e Forme","en":"Numbers and Shapes","age":"3–5","freeFull":false,"total":50,"free":12,"names":["Numero 1","Numero 2","Numero 3","Numero 4","Numero 5","Numero 6","Numero 7","Numero 8","Numero 9","Numero 10","Forma circle","Forma square","Forma triangle","Forma rectangle","Forma oval","Forma star","Forma heart","Forma diamond","Forma pentagon","Forma hexagon","Conta gruppi","Sequenza forme","Grande piccolo","Casa forme","Numero 0","Numero 11","Numero 12","Numero 13","Numero 14","Numero 15","Numero 16","Numero 17","Numero 18","Numero 19","Numero 20","Forma semicircle","Forma trapezoid","Forma octagon","Forma cross","Forma arrow","Forma crescent","Conta stelle","Conta cuori","Conta cerchi","Più cerchi","Trova triangoli","Trova cerchi","Sequenza cuore stella","Piccolo grande","Treno forme"]},{"id":"prime-storie","it":"Prime Storie da Leggere e Colorare","en":"First Stories to Read and Color","age":"5–7","freeFull":false,"total":50,"free":12,"names":["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]},{"id":"storie-bilingui","it":"Storie Bilingui Italiano–Inglese","en":"Bilingual Stories","age":"6–8","freeFull":false,"total":50,"free":12,"names":["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]},{"id":"natale","it":"Natale e Inverno","en":"Christmas and Winter","age":"3–8","freeFull":true,"total":50,"free":50,"names":["Albero di natale","Stella","Pallina decorata","Regalo","Calza","Campana","Pupazzo di neve","Renna","Babbo natale","Elfo","Slitta","Presepe","Ghirlanda","Biscotti","Cioccolata calda","Villaggio innevato","Mercatino di natale","Coro di natale","Pattinaggio","Fabbrica dei giocattoli","Consegna dei regali","Albero in piazza","Mandala natalizio","Scena di natale","Fiocco di neve gigante","Bastoncino di zucchero","Guanti invernali","Pupazzo con cappello","Casa di pan di zenzero","Lanterna di natale","Pigne e agrifoglio","Pattini da ghiaccio","Slitta sulla neve","Cerbiatto con campanella","Pinguino con sciarpa","Orsetto polare","Gufo invernale","Volpe nella neve","Trenino di natale","Schiaccianoci","Angelo di natale","Campanelle del coro","Camino e calze","Fattoria degli alberi","Palla di neve","Foresta innevata","Elfo che incarta regali","Stalla delle renne","Mandala inverno","Gran festa di natale"]},{"id":"befana","it":"Befana ed Epifania","en":"La Befana and Epiphany","age":"3–8","freeFull":true,"total":50,"free":50,"names":["Calza","Stella cometa","Scopa","Cappello befana","Carbone dolce","Caramelle","Befana sorridente","Camino","Tetti","Luna","Re magi","Cammello","Doni","Presepe","Viaggio notturno","Villaggio","Bambini calze","Laboratorio dolci","Sacco regali","Mappa viaggio","Festa piazza","Mandala stella","Befana tetti","Epifania completa","Stella cadente","Barattolo di caramelle","Monete di cioccolato","Gatto della befana","Gufo della notte","Camino fumante","Tetti con gatto","Biscotti della befana","Befana cuce calze","Orto delle erbe","Carovana dei magi","Oasi nel deserto","Telescopio e stelle","Piazza con lanterne","Calze appese dai bambini","Befana alla finestra","Befana e babbo natale","Trenino dei dolci","Torta dell'Epifania","Befana in bicicletta","Befana con ombrello","Foresta di notte","Bancarella dei dolci","Mappa del tesoro dolce","Mandala della befana","Gran festa dell'Epifania"]},{"id":"carnevale","it":"Carnevale e Maschere","en":"Carnival and Masks","age":"4–8","freeFull":false,"total":50,"free":12,"names":["Maschera","Cappello clown","Coriandoli","Trombetta","Palloncini","Maschera gatto","Arlecchino","Colombina","Pagliaccio","Ballerina","Pirata","Principessa","Supereroe","Volpe mascherata","Sfilata carri","Venezia","Samba rio","Banda musicale","Stelle filanti","Frittelle chiacchiere","Teatro","Mandala maschera","Festa piazza","Gran ballo","Maschera farfalla","Maschera sole","Cappello da giullare","Tromba del carnevale","Tamburo","Cono di coriandoli","Lecca lecca gigante","Viso da pagliaccio","Ventaglio di colombina","Pulcinella","Cowboy","Astronauta","Pompiere","Chef","Mago","Fata","Cavaliere","Sirena","Costume da dinosauro","Costume da gatto","Carro allegorico","Maschere a venezia","Banda di strada","Giostra","Mandala carnevale","Gran sfilata di carnevale"]},{"id":"san-valentino","it":"San Valentino: Amicizia e Cuori","en":"Valentine's Day: Friendship and Hearts","age":"5–9","freeFull":false,"total":50,"free":12,"names":["Cuore","Fiore","Biglietto","Cupcake","Palloncino cuore","Due uccellini","Gatto cane amici","Bambini mano","Abbraccio famiglia","Regalo","Cioccolatini","Arcobaleno cuori","Albero cuori","Picnic amici","Lettera","Bouquet","Orsetto","Colombe","Festa classe","Ghirlanda","Mandala cuore","Villaggio cuori","Parata amicizia","Scena completa","Cuore a righe","Cuore con le ali","Chiave e lucchetto","Tazza con cuore","Biscotti a cuore","Fragole","Ciliegie","Api innamorate","Farfalle e cuori","Pesciolini amici","Pinguini amici","Volpi amiche","Coniglietti amici","Dipingiamo un cuore","Albero dei cuori","Giardino dei cuori","Mongolfiera dei cuori","Trenino dell'amicizia","Casetta dei cuori","Ponte arcobaleno","Festa del tè","Ombrello di cuori","Lettera gigante","Mandala dell'amicizia","Parata degli animali","Gran cuore"]},{"id":"festa-papa","it":"Festa del Papà","en":"Father's Day","age":"4–8","freeFull":false,"total":50,"free":12,"names":["Cravatta","Cappello","Tazza","Biglietto","Attrezzi","Mano nella mano","Lettura storia","Bicicletta","Cucina","Giardinaggio","Pesca","Campeggio","Calcio","Musica","Modellino","Mestieri","Abbraccio","Colazione sorpresa","Regalo fatto a mano","Ritratto cornice","Picnic","Mandala","Festa famiglia","Scena completa","Medaglia del papà","Trofeo del papà","Scarpe grandi e piccole","Ritratto del papà","Orologio del papà","Zaino d'avventura","Falò e marshmallow","Pesce gigante","Bici tandem","Aquilone insieme","Razzo costruito insieme","Robot costruito insieme","Casa sull albero","Orto di papà","Grigliata in giardino","Canzone con la chitarra","Tamburi insieme","Calcio insieme","Nuoto in piscina","Sci in montagna","Viaggio in treno","Mappa del tesoro","Laboratorio di papà","Pizza insieme","Mandala del papà","Gran festa del papà"]},{"id":"pasqua","it":"Pasqua e Primavera","en":"Easter and Spring","age":"3–8","freeFull":false,"total":50,"free":12,"names":["Uovo decorato","Pulcino","Coniglietto","Fiore","Tulipano","Farfalla","Cestino uova","Colomba","Agnellino","Giardino","Caccia alle uova","Albero fiorito","Api","Nido","Arcobaleno primavera","Picnic","Torta pasquale","Bambini dipingono uova","Fattoria primavera","Ghirlanda","Mandala uovo","Villaggio fiorito","Parata primavera","Scena completa","Uovo a pois","Uovo con fiocco","Anatroccoli","Coniglio con carota","Capretta","Farfalla sul fiore","Coccinella","Chiocciola","Rana nello stagno","Rondini","Narcisi","Campo di tulipani","Ciliegio in fiore","Orto di primavera","Annaffiatoio e fiori","Cestino di fragole","Torta di carote","Tavolo delle uova dipinte","Coniglietti pittori","Mappa della caccia alle uova","Pulcini in fattoria","Anatre nello stagno","Mongolfiera di primavera","Arcobaleno sul villaggio","Mandala di primavera","Gran festa di pasqua"]},{"id":"festa-mamma","it":"Festa della Mamma","en":"Mother's Day","age":"4–8","freeFull":false,"total":50,"free":12,"names":["Fiore","Bouquet","Biglietto","Tazza te","Cuore","Mano nella mano","Lettura","Cucina insieme","Giardinaggio","Passeggiata","Bicicletta","Musica","Pittura","Mamma al lavoro","Abbraccio","Colazione sorpresa","Regalo","Ritratto cornice","Picnic","Ghirlanda fiori","Mandala fiore","Festa famiglia","Giardino fiorito","Scena completa","Tulipano","Vaso fiori","Farfalla cuore","Collana cuore","Torta fragole","Biscotti cuore","Annaffiatoio","Ombrello fiori","Borsa mamma","Macchina fotografica","Lettera","Palloncini cuore","Candela profumata","Libro ricette","Piantina","Finestra fiori","Bancarella fiori","Gelato per due","Abbraccio grande","Nonna","Casa giardino","Albero cuori","Ghirlanda cuori","Mandala cuore","Tavola festa","Giardino segreto"]},{"id":"estate","it":"Estate e Vacanze","en":"Summer and Holidays","age":"3–8","freeFull":false,"total":50,"free":12,"names":["Sole","Gelato","Secchiello e paletta","Palla da spiaggia","Ombrellone","Pesce","Barca a vela","Castello di sabbia","Bambini in spiaggia","Nuoto sicuro","Faro","Campeggio","Montagna","Lago","Bicicletta","Picnic","Frutta estiva","Tramonto sul mare","Viaggio in treno","Valigia","Mappa delle vacanze","Mandala sole e mare","Villaggio costiero","Vacanze al mare","Anguria","Ananas","Cocco","Occhiali sole","Cappello paglia","Infradito","Salvagente","Granchio","Stella marina","Conchiglia","Tartaruga marina","Delfino","Polpo","Medusa","Gabbiano","Aquilone","Tavola surf","Canoa","Falò","Amaca","Piscina","Carretto gelati","Isola tesoro","Fondale marino","Mandala sole","Spiaggia completa"]},{"id":"scuola","it":"Rientro a Scuola","en":"Back to School","age":"4–8","freeFull":false,"total":50,"free":12,"names":["Matita","Zaino","Mela","Libro","Gomma","Righello","Astuccio","Autobus scuola","Aula","Maestra","Bambini amici","Lavagna forme","Biblioteca","Laboratorio scienze","Arte","Musica","Sport","Mensa","Cortile","Lettere numeri","Mandala scolastico","Scuola","Primo giorno","Classe completa","Penna","Pennarelli","Forbici","Colla","Temperino","Quaderno","Orologio aula","Campanella","Borraccia","Merenda","Scarpe ginnastica","Pallone","Microscopio","Mappamondo","Tamburo","Tavolozza","Computer aula","Semaforo","Scaffale libri","Vulcano esperimento","Orto scuola","Recita","Gita museo","Ghirlanda scuola","Mandala stella","Festa scuola"]},{"id":"halloween","it":"Halloween","en":"Halloween","age":"5–10","freeFull":false,"total":50,"free":12,"names":["Zucca sorridente","Fantasma carino","Pipistrello","Cappello strega","Ragno simpatico","Gufo","Gatto nero","Caramelle","Lanterna","Streghetta gentile","Vampiro bambino","Mummia carina","Casa decorata","Luna piena","Dolcetto o scherzetto","Festa costume","Laboratorio pozioni","Giardino zucche","Treno halloween","Ghirlanda","Mandala zucca","Villaggio halloween","Parata costumi","Scena completa","Teschio dolce","Scheletro","Strega scopa","Calderone","Cappello mago","Corvo","Rospo","Casa zucca","Giardino lanterne","Fantasma palloncino","Carrozza zucca","Ragnatela cuore","Gufo libro","Gatto scopa","Cupcake halloween","Bottiglie pozioni","Costume drago","Principessa","Pirata","Supereroe","Ballo costumi","Labirinto zucche","Mandala pipistrello","Ghirlanda fantasmi","Castello","Notte halloween"]},{"id":"compleanno","it":"Compleanno","en":"Happy Birthday","age":"3–8","freeFull":false,"total":50,"free":12,"names":["Torta semplice","Candela","Palloncino","Regalo","Cappellino festa","Cupcake","Coriandoli","Torta a piani","Bambini festa","Clown gentile","Mago","Pinata","Tavola dolci","Musica ballo","Giochi festa","Animali compleanno","Biglietto auguri","Bouquet palloncini","Foto ricordo","Ghirlanda","Mandala torta","Giardino festa","Parata compleanno","Gran festa","Ciambella","Popcorn","Succo","Trombetta","Borsa regalo","Corona","Arco palloncini","Ruota panoramica","Treno festa","Unicorno","Dinosauro","Razzo","Sirenetta","Pirata","Orsetto","Coniglietto","Cagnolino","Gattino","Fetta torta","Coppa gelato","Barattolo caramelle","Caccia tesoro","Mandala caramella","Ghirlanda festa","Picnic compleanno","Grande festa"]}];
+var PRICE_EUR="0,99 €";
+
+/* ============================== palette ============================== */
+var COLORS=[
+ {hex:"#ff5964",it:"Rosso",en:"Red"},{hex:"#ff8c42",it:"Arancione",en:"Orange"},
+ {hex:"#ffb703",it:"Giallo",en:"Yellow"},{hex:"#ffe45e",it:"Giallo chiaro",en:"Light yellow"},
+ {hex:"#8ac926",it:"Verde chiaro",en:"Light green"},{hex:"#2a9d4a",it:"Verde",en:"Green"},
+ {hex:"#00a896",it:"Verde acqua",en:"Teal"},{hex:"#35c4e8",it:"Azzurro",en:"Sky blue"},
+ {hex:"#3a7bd5",it:"Blu",en:"Blue"},{hex:"#274690",it:"Blu scuro",en:"Dark blue"},
+ {hex:"#7b5ea7",it:"Viola",en:"Purple"},{hex:"#c65dbe",it:"Lilla",en:"Lilac"},
+ {hex:"#ff7bac",it:"Rosa",en:"Pink"},{hex:"#ffb3c6",it:"Rosa chiaro",en:"Light pink"},
+ {hex:"#a9744f",it:"Marrone",en:"Brown"},{hex:"#5c4033",it:"Marrone scuro",en:"Dark brown"},
+ {hex:"#ffd9b3",it:"Pelle",en:"Skin"},{hex:"#9aa7b1",it:"Grigio",en:"Grey"},
+ {hex:"#263238",it:"Nero",en:"Black"},{hex:"#ffffff",it:"Bianco (gomma)",en:"White (eraser)"}
+];
+var EFFECTS=[
+ {id:"solid",it:"Colore pieno",en:"Solid color"},
+ {id:"dots",it:"Pois",en:"Dots"},
+ {id:"stripes",it:"Righe",en:"Stripes"},
+ {id:"stars",it:"Stelle",en:"Stars"}
+];
+var BRUSH_SIZES=[16,30,50];
+
+/* ============================== i18n ============================== */
+var STR={
+ it:{title:"Tocca e Colora",gallery:"Scegli un album",drawings:"Album",
+   hint:"Tocca un album e colora subito: 12 tavole gratuite in ognuno, album completo da 50 tavole a 0,99 €.",
+   fillMode:"Tocca",brushMode:"Pennello",menu:"Menu",close:"Chiudi",
+   prev:"Disegno precedente",next:"Disegno successivo",
+   undo:"Annulla",redo:"Ripeti",magic:"Sorprendimi!",reset:"Ricomincia",
+   download:"Scarica",print:"Stampa",
+   printTitle:"Stampa il disegno",printIntro:"Scegli come vuoi stamparlo:",
+   printColor:"Stampa a colori",printColorSub:"Il disegno così come l'hai colorato tu.",
+   printBlank:"Stampa in bianco e nero",printBlankSub:"Solo i contorni, da colorare a mano con matite o pennarelli.",
+   printNote:"«Scarica» invece salva l'immagine sul dispositivo: puoi stamparla anche dopo, quando vuoi.",
+   printDoneColor:"Fatto! Ho scaricato l'immagine a colori: aprila dai Download o dalla Galleria e tocca «Stampa».",
+   printDoneBlank:"Fatto! Ho scaricato il disegno in bianco e nero: aprilo dai Download o dalla Galleria e tocca «Stampa».",
+   years:"anni",zones:function(a,b){return a+" di "+b+" zone"},
+   page:function(a,b){return a+" / "+b},
+   resetTitle:"Ricominciare da zero?",resetText:"Tutti i colori di questo disegno verranno cancellati.",
+   yes:"Sì, cancella",no:"No, continua",
+   celebrate:"Bravissimo!",celebrateText:"Hai colorato tutto il disegno. Scaricalo per conservarlo!",
+   celebrateBtn:"Continua a colorare",
+   soundOn:"Suoni sì",soundOff:"Suoni no",done:"Completato",
+   footer:"Album da colorare SoulReef — colorali qui sul tablet oppure stampali e colorali a mano.",
+   giftBanner:"Regalo di Natale: Natale e Befana completi, 50 tavole ciascuno, gratis fino al 6 gennaio — e 12 tavole gratuite in ogni album!",
+   giftStrip:"Regalo di Natale, in vendita dal 24 dicembre: Natale e Befana completi gratis fino al 6 gennaio · altri album 50 tavole a 0,99 €.",
+   giftDownload:"Scarica app completa",
+   filterAll:"Tutti",filterGift:"Gratis fino al 6 gennaio",filterPaid:"A 0,99 €",
+   plates:function(n){return n+" tavole"},freePlates:function(n){return n+" tavole gratis"},
+   giftBadge:"GRATIS fino al 6 gennaio",previewBadge:function(n){return n+" gratis · poi 0,99 €"},
+   priceBadge:"50 tavole · 0,99 €",priceOnly:"Sblocca · 0,99 €",unlockedBadge:"Sbloccato · 50 tavole",lockedMeta:"Nell'album completo da 50 tavole",
+   starterName:"Disegni speciali",starterMeta:"9 disegni sempre gratuiti",freeBadge:"Sempre gratis",
+   backToAlbums:"Torna agli album",loading:"Un attimo…",
+   localTitle:"Album non presenti in questo file",
+   localText:"Hai aperto la pagina scaricata da sola: album e disegni non sono dentro questo file, per questo non si vedono. Apri l'app dal suo link (o da Muse) e usa «Installa» per metterla sulla schermata Home: da lì gli album ci sono tutti.",
+   imgError:"Disegno non caricato",
+   imgErrorText:"Controlla la connessione e riprova. Se hai aperto il file scaricato da solo, gli album non sono dentro quel file: apri l'app dal suo link.",
+   retry:"Riprova",
+   downloadApp:"Scarica l'app completa in un solo file",
+   downloadAppNote:"Album, copertine e tutte le tavole gratuite dentro un unico file (circa 29 MB): scaricato così, si apre anche senza internet e le immagini si vedono. Meglio con il Wi-Fi. Non scaricare invece il file della pagina da sola: senza album, le immagini non si vedono.",
+   downloading:function(a,b){return "Preparo il file completo… "+a+" di "+b+" immagini"},
+   downloadDone:"Fatto! Apri il file «tocca-e-colora.html» appena scaricato: album e disegni sono dentro.",
+   downloadFail:"Non sono riuscito a preparare il file completo. Controlla la connessione e riprova.",
+   installWarn:"Attenzione: non scaricare il file della pagina. Da solo non contiene album e disegni, e aprendolo le immagini non si vedono. Installa l'app da qui, dal suo link.",
+   buyPrice:"50 tavole · 0,99 €",
+   buyText:function(n){return "Le prime "+n+" tavole sono gratuite e le puoi colorare subito. Con l'acquisto a 0,99 € sblocchi l'album completo: tutte le 50 tavole da colorare sul tablet o da stampare. Qui sopra vedi l'anteprima di tutte e 50."},
+   buyBtn:"Compra con PayPal · 0,99 €",
+   buyFreeBtn:function(n){return "Colora le "+n+" gratis"},
+   buySteps:function(name){return [
+     "Paga 0,99 € con PayPal (se l'importo non è già impostato, scrivi tu 0,99 €).",
+     "Nella nota del pagamento scrivi il nome dell'album «"+name+"» e la tua email.",
+     "Dopo la verifica manuale del pagamento ricevi via email il codice di sblocco: i tempi sono manuali, non è immediato.",
+     "Inserisci il codice qui sotto: l'album si sblocca su questo dispositivo."];},
+   cardTitle:"Carta senza PayPal",cardSub:"In arrivo: pagamento con carta da collegare",
+   cardExplain:"Il pagamento con carta (Stripe/Ko-fi) è in arrivo: il collegamento non è ancora attivo, quindi ora non viene addebitato nulla. Intanto puoi comprare con PayPal oppure colorare le 12 tavole gratuite.",
+   codeLabel:"Ho già pagato: inserisci il codice",codeBtn:"Sblocca album",
+   codeOk:"Album sbloccato! Ora tutte le 50 tavole sono tue da colorare e stampare.",
+   codeErr:"Codice non riconosciuto per questo album: controlla di averlo scritto giusto, con il trattino o senza.",
+   buyNote:"Sblocco manuale: il codice arriva via email dopo la verifica del pagamento, con tempi manuali. Le prime 12 tavole restano gratuite, per sempre.",
+   areaColored:function(n){return n+"% colorato"},
+   custom:"Colore a scelta",brushSize:"Pennello",
+   install:"Installa",fullscreen:"Intero",
+   rotate:"Gira / Tablet",rotateBack:"Verticale",
+   rotateAria:"Gira in orizzontale, come un tablet: poi tieni il telefono di lato",
+   rotateBackAria:"Torna in verticale",
+   installTitle:"Metti l'app sulla schermata Home",
+   installIntro:"Niente store e niente attese: l'icona del pesciolino sulla Home, a tutto schermo e in orizzontale, come una vera app.",
+   installOffline:"Dopo la prima apertura funziona anche senza internet, con le tavole gratuite già aperte sempre con te.",
+   yourDevice:"Il tuo dispositivo",
+   installSecs:[
+     {id:"android",head:"Tablet e telefono Android (Chrome)",steps:[
+       "Tocca «Installa» in alto e conferma.",
+       "Se il pulsante non installa da solo: apri il menu ⋮ in alto a destra e tocca «Installa app» oppure «Aggiungi a schermata Home».",
+       "L'icona del pesciolino compare sulla Home: da ora aprila da lì."]},
+     {id:"ios",head:"iPad e iPhone (Safari)",steps:[
+       "Tocca «Condividi», il quadrato con la freccia in su.",
+       "Scorri l'elenco e tocca «Aggiungi alla schermata Home», poi «Aggiungi».",
+       "L'icona del pesciolino compare sulla Home: da ora aprila da lì."]},
+     {id:"pc",head:"Computer (Chrome o Edge)",steps:[
+       "Clicca l'icona di installazione nella barra degli indirizzi, oppure apri il menu ⋮ e scegli «Installa Tocca e Colora».",
+       "L'app si apre in una sua finestra e resta sul desktop, pronta da cliccare."]}
+   ]},
+ en:{title:"Tap and Color",gallery:"Choose an album",drawings:"Albums",
+   hint:"Tap an album and start coloring: 12 free pictures in each one, complete 50-picture album for €0.99.",
+   fillMode:"Tap",brushMode:"Brush",menu:"Menu",close:"Close",
+   prev:"Previous picture",next:"Next picture",
+   undo:"Undo",redo:"Redo",magic:"Surprise me!",reset:"Start over",
+   download:"Download",print:"Print",
+   printTitle:"Print the picture",printIntro:"Choose how you want to print it:",
+   printColor:"Print in color",printColorSub:"The picture just as you colored it.",
+   printBlank:"Print in black and white",printBlankSub:"Outlines only, to color by hand with pencils or markers.",
+   printNote:"“Download” instead saves the image on your device: you can print it later, whenever you like.",
+   printDoneColor:"Done! I downloaded the color image: open it from Downloads or your Gallery and tap “Print”.",
+   printDoneBlank:"Done! I downloaded the black-and-white picture: open it from Downloads or your Gallery and tap “Print”.",
+   years:"years",zones:function(a,b){return a+" of "+b+" areas"},
+   page:function(a,b){return a+" / "+b},
+   resetTitle:"Start over?",resetText:"All the colors in this picture will be erased.",
+   yes:"Yes, erase",no:"No, keep coloring",
+   celebrate:"Well done!",celebrateText:"You colored the whole picture. Download it to keep it!",
+   celebrateBtn:"Keep coloring",
+   soundOn:"Sound on",soundOff:"Sound off",done:"Finished",
+   footer:"SoulReef coloring albums — color them here on your tablet or print them and color by hand.",
+   giftBanner:"Christmas gift: Christmas and La Befana complete, 50 pictures each, free until January 6 — plus 12 free pictures in every album!",
+   giftStrip:"A Christmas gift, on sale from December 24: Christmas and La Befana complete and free until January 6 · every other album 50 pictures for €0.99.",
+   giftDownload:"Download complete app",
+   filterAll:"All",filterGift:"Free until January 6",filterPaid:"At €0.99",
+   plates:function(n){return n+" pictures"},freePlates:function(n){return n+" free pictures"},
+   giftBadge:"FREE until January 6",previewBadge:function(n){return n+" free · then €0.99"},
+   priceBadge:"50 pictures · €0.99",priceOnly:"Unlock · €0.99",unlockedBadge:"Unlocked · 50 pictures",lockedMeta:"In the complete 50-picture album",
+   starterName:"Special pictures",starterMeta:"9 pictures, always free",freeBadge:"Always free",
+   backToAlbums:"Back to albums",loading:"One moment…",
+   localTitle:"Albums are not in this file",
+   localText:"You opened the downloaded page on its own: the albums and pictures are not inside this file, which is why they do not show. Open the app from its link and use “Install” to put it on your Home screen: from there, every album is there.",
+   imgError:"Picture did not load",
+   imgErrorText:"Check your connection and try again. If you opened the downloaded file on its own, the albums are not inside that file: open the app from its link.",
+   retry:"Try again",
+   downloadApp:"Download the complete app in one file",
+   downloadAppNote:"Albums, covers and every free picture inside a single file (about 29 MB): downloaded this way, it opens without internet and the images show. Best on Wi-Fi. Do not download the page file on its own instead: without the albums, the images do not show.",
+   downloading:function(a,b){return "Preparing the complete file… "+a+" of "+b+" images"},
+   downloadDone:"Done! Open the “tocca-e-colora.html” file you just downloaded: the albums and pictures are inside it.",
+   downloadFail:"I could not prepare the complete file. Check your connection and try again.",
+   installWarn:"Careful: do not download the page file. On its own it holds no albums or pictures, and opened that way the images do not show. Install the app from here, from its link.",
+   buyPrice:"50 pictures · €0.99",
+   buyText:function(n){return "The first "+n+" pictures are free to color right now. Buying for €0.99 unlocks the complete album: all 50 pictures to color on your tablet or print. You can preview all 50 above."},
+   buyBtn:"Buy with PayPal · €0.99",
+   buyFreeBtn:function(n){return "Color the "+n+" free ones"},
+   buySteps:function(name){return [
+     "Pay €0.99 with PayPal (if the amount is not pre-filled, enter €0.99 yourself).",
+     "In the payment note, write the album name “"+name+"” and your email.",
+     "After manual verification of the payment you receive the unlock code by email: timing is manual, it is not instant.",
+     "Enter the code below: the album unlocks on this device."];},
+   cardTitle:"Card without PayPal",cardSub:"Coming soon: card payment to be connected",
+   cardExplain:"Card payment (Stripe/Ko-fi) is coming soon: the link is not active yet, so nothing is charged now. Meanwhile you can buy with PayPal or color the 12 free pictures.",
+   codeLabel:"I already paid: enter your code",codeBtn:"Unlock album",
+   codeOk:"Album unlocked! All 50 pictures are now yours to color and print.",
+   codeErr:"Code not recognized for this album: check you typed it correctly, with or without the dash.",
+   buyNote:"Manual unlocking: the code arrives by email after payment verification, with manual timing. The first 12 pictures stay free, forever.",
+   areaColored:function(n){return n+"% colored"},
+   custom:"Custom color",brushSize:"Brush",
+   install:"Install",fullscreen:"Full",
+   rotate:"Rotate / Tablet",rotateBack:"Portrait",
+   rotateAria:"Rotate to landscape, like a tablet: then hold the phone sideways",
+   rotateBackAria:"Back to portrait",
+   installTitle:"Put the app on your Home screen",
+   installIntro:"No store and no waiting: the little fish icon on your Home screen, full screen and landscape, like a real app.",
+   installOffline:"After the first visit it also works without internet, with the free pictures you opened always with you.",
+   yourDevice:"Your device",
+   installSecs:[
+     {id:"android",head:"Android tablet and phone (Chrome)",steps:[
+       "Tap “Install” at the top and confirm.",
+       "If the button does not install by itself: open the ⋮ menu at the top right and tap “Install app” or “Add to Home screen”.",
+       "The little fish icon appears on your Home screen: open it from there from now on."]},
+     {id:"ios",head:"iPad and iPhone (Safari)",steps:[
+       "Tap “Share”, the square with the arrow pointing up.",
+       "Scroll the list and tap “Add to Home Screen”, then “Add”.",
+       "The little fish icon appears on your Home screen: open it from there from now on."]},
+     {id:"pc",head:"Computer (Chrome or Edge)",steps:[
+       "Click the install icon in the address bar, or open the ⋮ menu and choose “Install Tap and Color”.",
+       "The app opens in its own window and stays on your desktop, ready to click."]}
+   ]}
+};
+
+/* ============================== state ============================== */
+var lang="it", current=DRAWINGS[0], color="#ff5964", colorName=COLORS[0];
+var tool="fill";            /* "fill" = tap to fill, "brush" = slide finger */
+var effect="solid", brushSize=30;
+var fills={}, strokes={}, undoStack={}, redoStack={}, celebrated={};
+var soundOn=true, audioCtx=null, menuOpen=true;
+var simLandscape=false;       /* layout rotated 90deg by «Gira / Tablet» */
+var view="svg";               /* "svg" starter drawings, "plate" album plates */
+var curAlbum=null, curPlate=0;
+var galleryView={type:"albums",album:null}, galleryFilter="all";
+var buyAlbum=null;
+DRAWINGS.forEach(function(d){
+  fills[d.id]=null; strokes[d.id]=[]; undoStack[d.id]=[]; redoStack[d.id]=[];
+});
+
+var $=function(id){return document.getElementById(id)};
+
+/* Album covers and plates are separate files under assets/albums/.
+   If this page was downloaded on its own and opened from the phone's
+   files (file:/content:), those images are not there: say so plainly
+   instead of showing broken thumbnails and an endless "one moment". */
+var HAS_EMBEDDED=!!(window.__EMBEDDED_IMAGES__&&Object.keys(window.__EMBEDDED_IMAGES__).length);
+var IS_LOCAL_FILE=!HAS_EMBEDDED&&(location.protocol==="file:"||location.protocol==="content:"||location.protocol==="blob:");
+function imgSrc(path){
+  return (HAS_EMBEDDED&&window.__EMBEDDED_IMAGES__[path])||path;
+}
+function refreshLocalBanner(){
+  var s=STR[lang];
+  [["localBanner","localTitle","localText"],
+   ["galleryLocal","galleryLocalTitle","galleryLocalText"]].forEach(function(ids){
+    $(ids[0]).hidden=!IS_LOCAL_FILE;
+    $(ids[1]).textContent=s.localTitle;
+    $(ids[2]).textContent=s.localText;
+  });
+}
+/* A cover/thumbnail that cannot load keeps its card and name, with no
+   broken-image glyph and no sideways push on the gallery grid. */
+document.addEventListener("error",function(ev){
+  var t=ev.target;
+  if(t&&t.tagName==="IMG"&&t.id!=="plateImg"){
+    t.classList.add("img-missing");
+    if(t.id==="buyCover") t.style.display="none";
+  }
+},true);
+var stage=$("stage"), brushLayer=null, stageDefs=null;
+var SVGNS="http://www.w3.org/2000/svg";
+
+var ICONS={
+ undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+ magic:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.6L19 9l-5.2 1.4L12 16l-1.8-5.6L5 9l5.2-1.4z"/><path d="M19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9zM5 15l.7 2 2 .7-2 .7L5 20.4l-.7-2-2-.7 2-.7z"/></svg>',
+ reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+ download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>',
+ print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+ sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6m0-6-6 6"/></svg>',
+ eraser:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
+ gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+ chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>',
+ chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5 7 7-7 7"/></svg>',
+ chevD:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9.5 7 7 7-7"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ drop:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7c3.6 4.3 6.2 7.9 6.2 11a6.2 6.2 0 1 1-12.4 0c0-3.1 2.6-6.7 6.2-11z"/></svg>',
+ brush:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L12 18H6v-6z"/><path d="M13 8l3 3"/><path d="M6 18c-1.6.4-3.2 1.9-3.7 3.7C4.1 21.2 5.6 19.6 6 18z" fill="currentColor" stroke="none"/></svg>',
+ install:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7m0 0 3-3m-3 3-3-3"/><path d="M10.5 18.5h3"/></svg>',
+ expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+ rotate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M18.5 10v4"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5.5 12v8.5h13V12M12 8v12.5"/><path d="M12 8c-2.8 0-4.5-1.3-4.5-3C7.5 3.4 9 2.5 10.3 3.2 11.8 4 12 8 12 8zm0 0c2.8 0 4.5-1.3 4.5-3 0-1.6-1.5-2.5-2.8-1.8C12.2 4 12 8 12 8z"/></svg>'
+};
+
+/* ============================== patterns ============================== */
+function ensurePattern(type,hex){
+  var id="pat-"+type+"-"+hex.replace("#","");
+  if(document.getElementById(id)) return "url(#"+id+")";
+  var p=document.createElementNS(SVGNS,"pattern");
+  p.setAttribute("id",id); p.setAttribute("width","38"); p.setAttribute("height","38");
+  p.setAttribute("patternUnits","userSpaceOnUse");
+  if(type==="stripes") p.setAttribute("patternTransform","rotate(45)");
+  var bg=document.createElementNS(SVGNS,"rect");
+  bg.setAttribute("width","38"); bg.setAttribute("height","38"); bg.setAttribute("fill",hex);
+  p.appendChild(bg);
+  var fg="rgba(255,255,255,0.55)";
+  function add(el){ p.appendChild(el); }
+  if(type==="dots"){
+    [[10,10,6],[29,29,6],[29,10,3.5],[10,29,3.5]].forEach(function(c){
+      var el=document.createElementNS(SVGNS,"circle");
+      el.setAttribute("cx",c[0]); el.setAttribute("cy",c[1]); el.setAttribute("r",c[2]); el.setAttribute("fill",fg); add(el);
+    });
+  }else if(type==="stripes"){
+    var r=document.createElementNS(SVGNS,"rect");
+    r.setAttribute("x","0"); r.setAttribute("width","13"); r.setAttribute("height","38"); r.setAttribute("fill",fg); add(r);
+  }else if(type==="stars"){
+    var path=document.createElementNS(SVGNS,"path");
+    path.setAttribute("d","M19 6l3.4 8.2L31 15l-6.5 5.6L26.4 29 19 24.4 11.6 29l1.9-8.4L7 15l8.6-.8z");
+    path.setAttribute("fill",fg); add(path);
+  }
+  $("patternDefs").appendChild(p);
+  return "url(#"+id+")";
+}
+function fillValue(){
+  if(color==="#ffffff"||effect==="solid") return color;
+  return ensurePattern(effect,color);
+}
+
+/* ============================== sound ============================== */
+function tone(freq,dur,type,delay){
+  if(!soundOn) return;
+  setTimeout(function(){
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+      o.frequency.exponentialRampToValueAtTime(freq*1.7,t+0.09);
+      g.gain.setValueAtTime(0.15,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.14));
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+(dur||0.14)+0.02);
+    }catch(e){}
+  },delay||0);
+}
+function pop(){ tone(520+Math.random()*180,0.14,"sine",0); }
+function fanfare(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.35,"triangle",i*130); }); }
+
+/* ============================== rendering ============================== */
+function regions(){ return Array.prototype.slice.call(stage.querySelectorAll(".r")); }
+function isColored(v){ return v && v!=="#ffffff" && v!=="white"; }
+function regionCount(d){ return (d.svg.match(/class="r"/g)||[]).length; }
+
+function renderDrawing(){
+  view="svg"; curAlbum=null;
+  $("stageBox").classList.remove("portrait");
+  stage.style.display=""; $("plateWrap").hidden=true;
+  stage.innerHTML=current.svg;
+  var regs=regions();
+  if(!fills[current.id]) fills[current.id]=regs.map(function(){return "#ffffff"});
+  regs.forEach(function(el,i){ el.style.fill=fills[current.id][i]; el.dataset.i=i; });
+
+  /* defs (brush masks) + brush layer + crisp outlines above the paint,
+     fixed details on very top */
+  stageDefs=document.createElementNS(SVGNS,"defs");
+  brushLayer=document.createElementNS(SVGNS,"g");
+  brushLayer.setAttribute("id","brushLayer");
+  var outlineLayer=document.createElementNS(SVGNS,"g");
+  regs.forEach(function(el){
+    var c=el.cloneNode(false);
+    c.removeAttribute("style"); c.removeAttribute("data-i");
+    c.setAttribute("class","outline");
+    outlineLayer.appendChild(c);
+  });
+  stage.appendChild(stageDefs);
+  stage.appendChild(brushLayer);
+  stage.appendChild(outlineLayer);
+  Array.prototype.slice.call(stage.querySelectorAll(".d,.pupil,.shine"))
+    .forEach(function(el){ stage.appendChild(el); });
+
+  renderStrokes();
+  $("drawingName").textContent=current.name[lang];
+  $("drawingAge").textContent=current.age+" "+STR[lang].years+" · "+current.level[lang];
+  $("pageCount").textContent=STR[lang].page(DRAWINGS.indexOf(current)+1,DRAWINGS.length);
+  updateProgress(); updateUndoBtns(); markGallery();
+}
+
+/* Mask = visible part of region i: the region in white, every region
+   drawn on top of it in black. Brush paint can never leave the shape. */
+function ensureMask(i){
+  var id="mask-"+current.id+"-"+i;
+  if(stageDefs.querySelector("#"+id)) return "url(#"+id+")";
+  var regs=regions();
+  var mask=document.createElementNS(SVGNS,"mask");
+  mask.setAttribute("id",id);
+  mask.setAttribute("maskUnits","userSpaceOnUse");
+  mask.setAttribute("x","0"); mask.setAttribute("y","0");
+  mask.setAttribute("width","600"); mask.setAttribute("height","600");
+  function cloneShape(el,fill,strokeW){
+    var c=el.cloneNode(false);
+    c.removeAttribute("style"); c.removeAttribute("data-i"); c.removeAttribute("class");
+    c.setAttribute("fill",fill);
+    if(strokeW){
+      c.setAttribute("stroke",fill); c.setAttribute("stroke-width",strokeW);
+      c.setAttribute("stroke-linejoin","round"); c.setAttribute("stroke-linecap","round");
+    }else{
+      c.setAttribute("stroke","none");
+    }
+    return c;
+  }
+  mask.appendChild(cloneShape(regs[i],"#ffffff",0));
+  for(var j=i+1;j<regs.length;j++) mask.appendChild(cloneShape(regs[j],"#000000",7));
+  stageDefs.appendChild(mask);
+  return "url(#"+id+")";
+}
+function strokePathD(points){
+  if(points.length===1) return "M"+points[0][0]+","+points[0][1]+" L"+(points[0][0]+0.1)+","+points[0][1];
+  return "M"+points.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" L");
+}
+function renderStrokes(){
+  if(!brushLayer) return;
+  brushLayer.innerHTML=strokes[current.id].map(function(s){
+    return '<path class="brush-stroke" d="'+strokePathD(s.points)+'" stroke="'+s.color+
+      '" stroke-width="'+s.width+'" mask="'+ensureMask(s.region)+'"/>';
+  }).join("");
+}
+
+function coloredCount(d){
+  var arr=fills[d.id]; if(!arr) return 0;
+  var brushed={};
+  strokes[d.id].forEach(function(s){ if(isColored(s.color)) brushed[s.region]=true; });
+  var n=0;
+  arr.forEach(function(v,i){ if(isColored(v)||brushed[i]) n++; });
+  return n;
+}
+function updateProgress(){
+  if(view==="plate") return updatePlateProgress();
+  var total=regionCount(current), done=coloredCount(current);
+  $("progressText").textContent=STR[lang].zones(done,total);
+  $("progressBar").style.width=(total?Math.round(done/total*100):0)+"%";
+  return {done:done,total:total};
+}
+function updateUndoBtns(){
+  if(view==="plate"){
+    var st=plateStates[plateKey()];
+    $("undoBtn").disabled=!(st&&st.undo.length);
+    $("redoBtn").disabled=!(st&&st.redo.length);
+    return;
+  }
+  $("undoBtn").disabled=!undoStack[current.id].length;
+  $("redoBtn").disabled=!redoStack[current.id].length;
+}
+function snap(){
+  return {fills:fills[current.id].slice(), strokes:strokes[current.id].slice()};
+}
+function pushHistory(prev){
+  undoStack[current.id].push({prev:prev,next:snap()});
+  redoStack[current.id]=[];
+  updateUndoBtns();
+}
+function applySnap(s){
+  fills[current.id]=s.fills.slice();
+  strokes[current.id]=s.strokes.slice();
+  regions().forEach(function(el,i){ el.style.fill=fills[current.id][i]; });
+  renderStrokes(); updateProgress(); updateUndoBtns(); markGallery();
+}
+function checkComplete(){
+  if(view==="plate"){ checkPlateComplete(); return; }
+  var p=updateProgress();
+  if(p.total && p.done===p.total && !celebrated[current.id]){
+    celebrated[current.id]=true;
+    fanfare(); confetti();
+    $("celebrate").classList.add("show");
+    markGallery();
+  }
+  if(p.done<p.total) celebrated[current.id]=false;
+}
+
+/* ============================== coloring input ============================== */
+/* Pointer position as fractions of an element's own box. In simulated
+   landscape the whole layout is turned 90deg clockwise on screen, so
+   the element's bounding rect has width/height swapped and the axes
+   must be un-rotated: layout-x runs down the screen, layout-y runs
+   right-to-left. (Hit testing / elementFromPoint needs no help.) */
+function localPoint(ev,rect){
+  if(simLandscape){
+    return [(ev.clientY-rect.top)/rect.height,
+            1-(ev.clientX-rect.left)/rect.width];
+  }
+  return [(ev.clientX-rect.left)/rect.width,
+          (ev.clientY-rect.top)/rect.height];
+}
+function svgPoint(ev){
+  var p=localPoint(ev,stage.getBoundingClientRect());
+  return [
+    Math.max(0,Math.min(600,p[0]*600)),
+    Math.max(0,Math.min(600,p[1]*600))
+  ];
+}
+function regionAt(ev){
+  var el=document.elementFromPoint(ev.clientX,ev.clientY);
+  if(el && el.closest){
+    var r=el.closest(".r");
+    if(r && stage.contains(r)) return r;
+  }
+  return null;
+}
+var activeStroke=null, activePrev=null, activePointer=null;
+
+stage.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();
+  hideMenu();                       /* menu row slides away: drawing fullscreen */
+  var el=regionAt(ev);
+  if(!el) return;
+  var i=+el.dataset.i;
+  if(tool==="fill"){
+    var val=fillValue();
+    if(fills[current.id][i]===val) return;
+    var prev=snap();
+    fills[current.id][i]=val;
+    el.style.fill=val;
+    pushHistory(prev);
+    pop(); ripple(ev,val); checkComplete(); markGallery();
+  }else{
+    activePrev=snap();
+    activePointer=ev.pointerId;
+    activeStroke={region:i,color:color,width:brushSize,points:[svgPoint(ev)]};
+    strokes[current.id].push(activeStroke);
+    renderStrokes();
+    try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
+    pop();
+  }
+});
+stage.addEventListener("pointermove",function(ev){
+  if(!activeStroke || ev.pointerId!==activePointer) return;
+  ev.preventDefault();
+  var p=svgPoint(ev), last=activeStroke.points[activeStroke.points.length-1];
+  var dx=p[0]-last[0], dy=p[1]-last[1];
+  if(dx*dx+dy*dy<9) return;
+  activeStroke.points.push(p);
+  var path=brushLayer.lastElementChild;
+  if(path) path.setAttribute("d",strokePathD(activeStroke.points));
+});
+function endStroke(ev){
+  if(!activeStroke || (ev && ev.pointerId!==activePointer)) return;
+  activeStroke=null; activePointer=null;
+  if(activePrev) pushHistory(activePrev);
+  activePrev=null;
+  checkComplete(); markGallery();
+}
+stage.addEventListener("pointerup",endStroke);
+stage.addEventListener("pointercancel",endStroke);
+stage.addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
+
+function ripple(ev,val){
+  var p=svgPoint(ev);
+  var c=document.createElementNS(SVGNS,"circle");
+  c.setAttribute("cx",p[0]); c.setAttribute("cy",p[1]); c.setAttribute("r","8");
+  c.setAttribute("fill","none");
+  c.setAttribute("stroke",val.indexOf("url")===0?color:val);
+  c.setAttribute("stroke-width","6"); c.setAttribute("pointer-events","none");
+  c.setAttribute("class","ripple");
+  stage.appendChild(c);
+  var start=performance.now();
+  (function anim(t){
+    var k=Math.min(1,(t-start)/380);
+    c.setAttribute("r",8+k*52);
+    c.setAttribute("opacity",String(1-k));
+    if(k<1) requestAnimationFrame(anim); else c.remove();
+  })(start);
+}
+
+/* ============================== menu row show / hide ============================== */
+function setMenu(open){
+  menuOpen=open;
+  document.body.classList.toggle("menu-hidden",!open);
+  $("menuToggle").setAttribute("aria-expanded",String(open));
+}
+function hideMenu(){ if(menuOpen) setMenu(false); }
+$("menuToggle").addEventListener("click",function(){ setMenu(!menuOpen); pop(); });
+
+/* ============================== tools ============================== */
+function setTool(t){
+  tool=t;
+  $("fillModeBtn").classList.toggle("sel",t==="fill");
+  $("brushModeBtn").classList.toggle("sel",t==="brush");
+}
+$("fillModeBtn").addEventListener("click",function(){ setTool("fill"); pop(); });
+$("brushModeBtn").addEventListener("click",function(){ setTool("brush"); pop(); });
+
+function buildBrushSizes(){
+  var box=$("brushSizes"); box.innerHTML="";
+  BRUSH_SIZES.forEach(function(s,idx){
+    var b=document.createElement("button");
+    b.className="size-btn"+(s===brushSize?" sel":"");
+    b.title=STR[lang].brushSize+" "+(idx+1);
+    b.setAttribute("aria-label",STR[lang].brushSize+" "+(idx+1));
+    var dot=[10,18,28][idx];
+    b.innerHTML='<i style="width:'+dot+'px;height:'+dot+'px"></i>';
+    b.addEventListener("click",function(){
+      brushSize=s; setTool("brush"); buildBrushSizes(); pop();
+    });
+    box.appendChild(b);
+  });
+}
+function effectPreview(m){
+  var base=color==="#ffffff"?"#ffb703":color;
+  if(m==="solid") return base;
+  if(m==="dots") return "radial-gradient(circle at 35% 35%, rgba(255,255,255,.75) 0 4px, transparent 5px), radial-gradient(circle at 68% 68%, rgba(255,255,255,.75) 0 4px, transparent 5px), "+base;
+  if(m==="stripes") return "repeating-linear-gradient(45deg,"+base+" 0 7px, rgba(255,255,255,.65) 7px 12px)";
+  return "radial-gradient(circle at 50% 50%, rgba(255,255,255,.9) 0 3px, transparent 4px), "+base;
+}
+function buildEffects(){
+  var box=$("effects"); box.innerHTML="";
+  EFFECTS.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="effect-btn"+(m.id===effect?" sel":"");
+    b.style.background=effectPreview(m.id);
+    b.title=m[lang]; b.setAttribute("aria-label",m[lang]);
+    b.addEventListener("click",function(){ effect=m.id; setTool("fill"); buildEffects(); pop(); });
+    box.appendChild(b);
+  });
+}
+
+$("undoBtn").addEventListener("click",function(){
+  if(view==="plate"){ plateUndo(); return; }
+  var a=undoStack[current.id].pop(); if(!a) return;
+  redoStack[current.id].push(a); applySnap(a.prev); pop();
+});
+$("redoBtn").addEventListener("click",function(){
+  if(view==="plate"){ plateRedo(); return; }
+  var a=redoStack[current.id].pop(); if(!a) return;
+  undoStack[current.id].push(a); applySnap(a.next); pop();
+});
+$("magicBtn").addEventListener("click",function(){
+  if(view==="plate"){ plateMagic(); return; }
+  var prev=snap();
+  var pool=COLORS.filter(function(c){return c.hex!=="#ffffff"&&c.hex!=="#263238"});
+  strokes[current.id]=[];
+  fills[current.id]=fills[current.id].map(function(_,i){
+    var c=pool[Math.floor(Math.random()*pool.length)].hex;
+    if(i===0){
+      var soft=["#bfe6f7","#ffe5ec","#e2f0cb","#fff3b0","#e5dbff","#d3f9d8"];
+      return soft[Math.floor(Math.random()*soft.length)];
+    }
+    return Math.random()<0.22?ensurePattern(["dots","stripes","stars"][Math.floor(Math.random()*3)],c):c;
+  });
+  regions().forEach(function(el,i){ el.style.fill=fills[current.id][i]; });
+  renderStrokes(); pushHistory(prev); fanfare(); checkComplete(); markGallery();
+});
+$("resetBtn").addEventListener("click",function(){ $("resetModal").classList.add("open"); });
+$("resetNo").addEventListener("click",function(){ $("resetModal").classList.remove("open"); });
+$("resetModal").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("resetYes").addEventListener("click",function(){
+  $("resetModal").classList.remove("open");
+  if(view==="plate"){ plateReset(); return; }
+  var prev=snap();
+  fills[current.id]=fills[current.id].map(function(){return "#ffffff"});
+  strokes[current.id]=[];
+  regions().forEach(function(el,i){ el.style.fill=fills[current.id][i]; });
+  renderStrokes(); pushHistory(prev); updateProgress(); markGallery(); pop();
+});
+$("celebrateBtn").addEventListener("click",function(){ $("celebrate").classList.remove("show"); });
+
+function confetti(){
+  var box=$("confetti"); box.innerHTML="";
+  var cols=["#ff5964","#ffb703","#8ac926","#00a896","#4a90d9","#7b5ea7","#ff7bac"];
+  for(var i=0;i<70;i++){
+    var el=document.createElement("i");
+    el.style.left=Math.random()*100+"%";
+    el.style.background=cols[i%cols.length];
+    el.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+    el.style.animationDelay=(Math.random()*0.5)+"s";
+    box.appendChild(el);
+  }
+  setTimeout(function(){ box.innerHTML=""; },4200);
+}
+
+/* ============================== page by page ============================== */
+function goPage(delta){
+  if(view==="plate"&&curAlbum){
+    var next=curPlate+delta;
+    var limit=isUnlocked(curAlbum)?curAlbum.total:curAlbum.free;
+    if(next>=limit){
+      if(limit<curAlbum.total){ openBuy(curAlbum); pop(); return; }
+      next=0;
+    }
+    if(next<0) next=limit-1;
+    openPlate(curAlbum,next); pop(); return;
+  }
+  var idx=(DRAWINGS.indexOf(current)+delta+DRAWINGS.length)%DRAWINGS.length;
+  current=DRAWINGS[idx];
+  renderDrawing(); pop();
+}
+$("prevBtn").addEventListener("click",function(){ goPage(-1); });
+$("nextBtn").addEventListener("click",function(){ goPage(1); });
+document.addEventListener("keydown",function(ev){
+  if($("buyModal").classList.contains("open")){
+    if(ev.key==="Escape") closeBuy();
+    return;
+  }
+  if($("galleryBack").classList.contains("open")){
+    if(ev.key==="Escape") closeGallery();
+    return;
+  }
+  if(ev.key==="ArrowLeft") goPage(-1);
+  if(ev.key==="ArrowRight") goPage(1);
+});
+
+/* ============================== download ============================== */
+function exportPNG(blank,forPrint){
+  if(view==="plate"){ exportPlatePNG(blank,forPrint); return; }
+  var clone=stage.cloneNode(true);
+  clone.setAttribute("xmlns",SVGNS);
+  clone.setAttribute("width","1400"); clone.setAttribute("height","1400");
+  var defs=document.createElementNS(SVGNS,"defs");
+  defs.innerHTML=$("patternDefs").innerHTML;
+  clone.insertBefore(defs,clone.firstChild);
+  Array.prototype.forEach.call(clone.querySelectorAll(".ripple"),function(el){ el.remove(); });
+  if(blank){
+    var bl=clone.querySelector("#brushLayer");
+    if(bl) bl.innerHTML="";
+  }
+  Array.prototype.forEach.call(clone.querySelectorAll(".r"),function(el,i){
+    el.setAttribute("fill",blank?"#ffffff":(fills[current.id][i]||"#ffffff"));
+    el.setAttribute("stroke","#263238"); el.setAttribute("stroke-width","7");
+    el.setAttribute("stroke-linejoin","round"); el.setAttribute("stroke-linecap","round");
+    el.removeAttribute("style"); el.removeAttribute("data-i");
+  });
+  Array.prototype.forEach.call(clone.querySelectorAll(".outline"),function(el){
+    el.setAttribute("fill","none"); el.setAttribute("stroke","#263238");
+    el.setAttribute("stroke-width","7"); el.setAttribute("stroke-linejoin","round");
+    el.setAttribute("stroke-linecap","round");
+  });
+  Array.prototype.forEach.call(clone.querySelectorAll(".brush-stroke"),function(el){
+    el.setAttribute("fill","none"); el.setAttribute("stroke-linecap","round");
+    el.setAttribute("stroke-linejoin","round");
+  });
+  Array.prototype.forEach.call(clone.querySelectorAll(".d"),function(el){
+    el.setAttribute("fill","none"); el.setAttribute("stroke","#263238");
+    el.setAttribute("stroke-width","5"); el.setAttribute("stroke-linecap","round"); el.setAttribute("stroke-linejoin","round");
+  });
+  Array.prototype.forEach.call(clone.querySelectorAll(".pupil"),function(el){ el.setAttribute("fill","#263238"); });
+  Array.prototype.forEach.call(clone.querySelectorAll(".shine"),function(el){ el.setAttribute("fill","#ffffff"); });
+  var svgText=new XMLSerializer().serializeToString(clone);
+  var url=URL.createObjectURL(new Blob([svgText],{type:"image/svg+xml;charset=utf-8"}));
+  var img=new Image();
+  img.onload=function(){
+    var canvas=document.createElement("canvas");
+    canvas.width=1400; canvas.height=1400;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,1400,1400);
+    ctx.drawImage(img,0,0,1400,1400);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(blob){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download=current.name[lang].replace(/[^\wàèéìòùÀÈÉÌÒÙ ]/g,"").trim().replace(/\s+/g,"-").toLowerCase()+(blank?"-bianco-e-nero-da-stampare":(forPrint?"-a-colori-da-stampare":""))+".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+    },"image/png");
+  };
+  img.src=url;
+}
+$("dlBtn").addEventListener("click",function(){ exportPNG(false); pop(); });
+/* Print sheet: colored as-is, or black-and-white outlines to color by
+   hand. Each choice downloads a print-ready image and says what to do
+   next, so "download, then print" is no longer a guessing game. */
+function openPrint(){
+  $("printStatus").hidden=true;
+  $("printModal").classList.add("open");
+}
+function closePrint(){ $("printModal").classList.remove("open"); }
+$("printBtn").addEventListener("click",function(){ openPrint(); pop(); });
+$("printColorBtn").addEventListener("click",function(){
+  exportPNG(false,true); pop();
+  var st=$("printStatus"); st.textContent=STR[lang].printDoneColor; st.hidden=false;
+});
+$("printBlankBtn").addEventListener("click",function(){
+  exportPNG(true,true); pop();
+  var st=$("printStatus"); st.textContent=STR[lang].printDoneBlank; st.hidden=false;
+});
+$("printClose").addEventListener("click",function(){ closePrint(); pop(); });
+$("printModal").addEventListener("click",function(e){ if(e.target===this) closePrint(); });
+
+/* ============================== palette (one row) ============================== */
+function buildPalette(){
+  var box=$("palette"); box.innerHTML="";
+  COLORS.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="swatch"+(c.hex==="#ffffff"?" eraser":"");
+    b.style.background=c.hex;
+    b.title=c[lang]; b.setAttribute("aria-label",c[lang]);
+    if(c.hex==="#ffffff") b.innerHTML=ICONS.eraser;
+    if(c.hex===color) b.classList.add("sel");
+    b.addEventListener("click",function(){
+      color=c.hex; colorName=c; pop(); buildPalette(); updateChosen(); buildEffects();
+    });
+    box.appendChild(b);
+  });
+  var wrap=document.createElement("button");
+  wrap.className="swatch custom"; wrap.title=STR[lang].custom; wrap.setAttribute("aria-label",STR[lang].custom);
+  wrap.addEventListener("click",function(){
+    var input=document.createElement("input");
+    input.type="color"; input.value="#ff8c42";
+    input.style.position="fixed"; input.style.left="-100px"; input.style.top="0";
+    document.body.appendChild(input);
+    input.addEventListener("input",function(){
+      color=input.value; colorName={it:STR.it.custom,en:STR.en.custom};
+      buildPaletteSelection(); updateChosen(); buildEffects();
+    });
+    input.addEventListener("change",function(){ input.remove(); });
+    input.click();
+  });
+  box.appendChild(wrap);
+}
+function buildPaletteSelection(){
+  Array.prototype.forEach.call($("palette").children,function(el,i){
+    if(COLORS[i]) el.classList.toggle("sel",COLORS[i].hex===color);
+  });
+}
+function updateChosen(){
+  $("chosenChip").style.background=color;
+  $("chosenName").textContent=colorName[lang];
+}
+
+/* ============================== album plates (raster) ============================== */
+/* Free plates are black-line PNGs. A color layer sits under the line art
+   (multiply blend): tap flood-fills the enclosed area, the brush is
+   masked to the area it starts in, so paint never crosses a contour. */
+var PW=1024, PH=1448;
+var plateStates={}, lineMask=null, plateReady=false;
+var colorCtx=null, brushCtx=null;
+var plateStroke=null, platePointer=null, plateMaskCanvas=null, strokeCanvas=null;
+
+function plateKey(){ return curAlbum?curAlbum.id+"/"+curPlate:""; }
+function plateSrc(album,i){
+  return imgSrc("assets/albums/"+album.id+"/"+(i+1<10?"0":"")+(i+1)+".png");
+}
+function lockSrc(album,i){
+  return imgSrc("assets/albums/"+album.id+"/lock-"+(i+1<10?"0":"")+(i+1)+".jpg");
+}
+function coverSrc(album){ return imgSrc("assets/albums/"+album.id+"/cover-"+lang+".webp"); }
+function albumName(album){ return album[lang]; }
+
+function cloneCanvas(src){
+  var c=document.createElement("canvas"); c.width=PW; c.height=PH;
+  c.getContext("2d").drawImage(src,0,0); return c;
+}
+function plateState(){
+  var k=plateKey();
+  if(!plateStates[k]) plateStates[k]={canvas:null,undo:[],redo:[],celebrated:false,percent:0};
+  return plateStates[k];
+}
+function refreshPlateHeader(){
+  if(!curAlbum) return;
+  $("drawingName").textContent=curAlbum.names[curPlate]||albumName(curAlbum);
+  $("drawingAge").textContent=albumName(curAlbum)+
+    (curAlbum.freeFull?" · "+STR[lang].giftBadge
+      :(isUnlocked(curAlbum)?" · "+STR[lang].unlockedBadge
+        :" · "+STR[lang].freePlates(curAlbum.free)));
+  $("pageCount").textContent=STR[lang].page(curPlate+1,curAlbum.freeFull?curAlbum.total:50);
+}
+function openPlate(album,i){
+  view="plate"; curAlbum=album; curPlate=i; plateReady=false;
+  $("stageBox").classList.add("portrait");
+  stage.style.display="none";
+  var wrap=$("plateWrap"); wrap.hidden=false;
+  var loading=$("plateLoading");
+  $("plateLoadingText").textContent=STR[lang].loading;
+  $("plateLoadingSub").hidden=true;
+  $("plateRetry").hidden=true;
+  loading.hidden=false;
+  refreshPlateHeader();
+  var img=$("plateImg");
+  img.alt=album.names[i]||albumName(album);
+  var want=plateSrc(album,i);
+  function setup(){
+    if(plateSrc(curAlbum,curPlate)!==want) return;   /* user moved on */
+    colorCtx=$("colorCanvas").getContext("2d");
+    brushCtx=$("brushCanvas").getContext("2d");
+    brushCtx.clearRect(0,0,PW,PH);
+    var st=plateState();
+    if(st.canvas) colorCtx.drawImage(st.canvas,0,0);
+    else { colorCtx.fillStyle="#ffffff"; colorCtx.fillRect(0,0,PW,PH); }
+    /* line mask from the plate itself */
+    var off=document.createElement("canvas"); off.width=PW; off.height=PH;
+    var octx=off.getContext("2d"); octx.drawImage(img,0,0,PW,PH);
+    var data=octx.getImageData(0,0,PW,PH).data;
+    lineMask=new Uint8Array(PW*PH);
+    for(var px=0;px<PW*PH;px++) lineMask[px]=data[px*4]<170?1:0;
+    plateReady=true; loading.hidden=true;
+    updatePlateProgress(); updateUndoBtns();
+  }
+  function failed(){
+    if(!curAlbum||plateSrc(curAlbum,curPlate)!==want) return;  /* user moved on */
+    if(plateReady) return;
+    $("plateLoadingText").textContent=STR[lang].imgError;
+    var sub=$("plateLoadingSub");
+    sub.textContent=IS_LOCAL_FILE?STR[lang].localText:STR[lang].imgErrorText;
+    sub.hidden=false;
+    var retry=$("plateRetry");
+    retry.textContent=STR[lang].retry;
+    retry.hidden=IS_LOCAL_FILE;   /* retrying cannot help a lone file */
+    loading.hidden=false;
+  }
+  img.onload=setup;
+  img.onerror=failed;
+  img.classList.remove("img-missing");
+  if(img.getAttribute("src")===want && img.complete && img.naturalWidth) setup();
+  else if(img.getAttribute("src")===want && img.complete) failed();
+  else img.src=want;
+  /* A stalled load must not sit on "one moment" forever. */
+  setTimeout(function(){ if(!plateReady) failed(); },20000);
+  updateUndoBtns();
+}
+$("plateRetry").addEventListener("click",function(){
+  if(!curAlbum) return;
+  $("plateImg").removeAttribute("src");   /* force a fresh load */
+  openPlate(curAlbum,curPlate);
+  pop();
+});
+
+/* flood fill: indices of the enclosed area containing (sx,sy) */
+function floodIndices(sx,sy,visited){
+  var mask=visited||new Uint8Array(PW*PH);
+  var out=[], stack=new Int32Array(PW*PH), sp=0;
+  var start=sy*PW+sx;
+  if(lineMask[start]||mask[start]) return {idx:out,mask:mask};
+  stack[sp++]=start; mask[start]=1;
+  while(sp>0){
+    var cur=stack[--sp]; out.push(cur);
+    var x=cur%PW;
+    if(x>0){ var l=cur-1; if(!mask[l]&&!lineMask[l]){mask[l]=1;stack[sp++]=l;} }
+    if(x<PW-1){ var r=cur+1; if(!mask[r]&&!lineMask[r]){mask[r]=1;stack[sp++]=r;} }
+    if(cur>=PW){ var u=cur-PW; if(!mask[u]&&!lineMask[u]){mask[u]=1;stack[sp++]=u;} }
+    if(cur<PW*(PH-1)){ var d=cur+PW; if(!mask[d]&&!lineMask[d]){mask[d]=1;stack[sp++]=d;} }
+  }
+  return {idx:out,mask:mask};
+}
+function nearestOpen(x,y){
+  x=Math.max(0,Math.min(PW-1,Math.round(x)));
+  y=Math.max(0,Math.min(PH-1,Math.round(y)));
+  if(!lineMask[y*PW+x]) return [x,y];
+  for(var rad=4;rad<=36;rad+=4){
+    for(var a=0;a<12;a++){
+      var nx=Math.round(x+rad*Math.cos(a*Math.PI/6));
+      var ny=Math.round(y+rad*Math.sin(a*Math.PI/6));
+      if(nx>=0&&nx<PW&&ny>=0&&ny<PH&&!lineMask[ny*PW+nx]) return [nx,ny];
+    }
+  }
+  return null;
+}
+function hexRgb(hex){
+  return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
+}
+function patternMix(x,y){
+  if(effect==="dots"){
+    var dx=(x%44)-11, dy=(y%44)-11, dx2=(x%44)-33, dy2=(y%44)-33;
+    return (dx*dx+dy*dy<49||dx2*dx2+dy2*dy2<49)?0.55:0;
+  }
+  if(effect==="stripes") return ((x+y)%38)<13?0.55:0;
+  if(effect==="stars"){
+    return (Math.abs((x%44)-22)+Math.abs((y%44)-22)<9)?0.6:0;
+  }
+  return 0;
+}
+function paintIndices(imgData,idx,hex,useEffect){
+  var rgb=hexRgb(hex), data=imgData.data;
+  for(var n=0;n<idx.length;n++){
+    var px=idx[n], o=px*4, mix=0;
+    if(useEffect&&hex!=="#ffffff") mix=patternMix(px%PW,(px/PW)|0);
+    data[o]=rgb[0]+(255-rgb[0])*mix;
+    data[o+1]=rgb[1]+(255-rgb[1])*mix;
+    data[o+2]=rgb[2]+(255-rgb[2])*mix;
+    data[o+3]=255;
+  }
+}
+function platePushUndo(){
+  var st=plateState();
+  st.undo.push(cloneCanvas($("colorCanvas")));
+  if(st.undo.length>12) st.undo.shift();
+  st.redo=[];
+}
+function plateCommit(){
+  var st=plateState();
+  st.canvas=cloneCanvas($("colorCanvas"));
+  updatePlateProgress(); updateUndoBtns(); checkPlateComplete();
+}
+function updatePlateProgress(){
+  var st=plateState(), pct=st.percent||0;
+  if(plateReady&&colorCtx){
+    var data=colorCtx.getImageData(0,0,PW,PH).data, open=0, done=0;
+    for(var px=0;px<PW*PH;px+=13){
+      if(lineMask[px]) continue;
+      open++;
+      var o=px*4;
+      if(data[o]<242||data[o+1]<242||data[o+2]<242) done++;
+    }
+    pct=open?Math.round(done/open*100):0;
+    st.percent=pct;
+  }
+  $("progressText").textContent=STR[lang].areaColored(pct);
+  $("progressBar").style.width=pct+"%";
+  return {done:pct,total:100};
+}
+function checkPlateComplete(){
+  var st=plateState();
+  if(st.percent>=92&&!st.celebrated){
+    st.celebrated=true; fanfare(); confetti();
+    $("celebrate").classList.add("show");
+  }
+  if(st.percent<92) st.celebrated=false;
+}
+function plateUndo(){
+  var st=plateState(), prev=st.undo.pop(); if(!prev) return;
+  st.redo.push(cloneCanvas($("colorCanvas")));
+  colorCtx.drawImage(prev,0,0); pop(); plateCommit();
+}
+function plateRedo(){
+  var st=plateState(), next=st.redo.pop(); if(!next) return;
+  st.undo.push(cloneCanvas($("colorCanvas")));
+  colorCtx.drawImage(next,0,0); pop(); plateCommit();
+}
+function plateReset(){
+  platePushUndo();
+  colorCtx.fillStyle="#ffffff"; colorCtx.fillRect(0,0,PW,PH);
+  pop(); plateCommit();
+}
+function plateMagic(){
+  if(!plateReady) return;
+  platePushUndo();
+  var imgData=colorCtx.getImageData(0,0,PW,PH), data=imgData.data;
+  var visited=new Uint8Array(PW*PH);
+  var pool=COLORS.filter(function(c){return c.hex!=="#ffffff"&&c.hex!=="#263238"});
+  var soft=["#bfe6f7","#ffe5ec","#e2f0cb","#fff3b0","#e5dbff","#d3f9d8"];
+  var seeds=[[6,6],[PW-7,6],[6,PH-7],[PW-7,PH-7]];
+  for(var y=40;y<PH;y+=54) for(var x=40;x<PW;x+=54)
+    seeds.push([x+((Math.random()*30)|0)-15,y+((Math.random()*30)|0)-15]);
+  seeds.forEach(function(seed,si){
+    var pt=nearestOpen(seed[0],seed[1]); if(!pt) return;
+    var start=pt[1]*PW+pt[0];
+    if(visited[start]) return;
+    var o=start*4;
+    var already=data[o]<242||data[o+1]<242||data[o+2]<242;
+    var res=floodIndices(pt[0],pt[1],visited);
+    if(already||!res.idx.length) return;
+    var hex=si<4?soft[(Math.random()*soft.length)|0]
+                :pool[(Math.random()*pool.length)|0].hex;
+    paintIndices(imgData,res.idx,hex,false);
+  });
+  colorCtx.putImageData(imgData,0,0);
+  fanfare(); plateCommit();
+}
+function platePoint(ev){
+  var p=localPoint(ev,$("plateWrap").getBoundingClientRect());
+  return [p[0]*PW,p[1]*PH];
+}
+function maskCanvasFrom(mask){
+  var c=document.createElement("canvas"); c.width=PW; c.height=PH;
+  var ctx=c.getContext("2d"), img=ctx.createImageData(PW,PH), d=img.data;
+  for(var px=0;px<PW*PH;px++) if(mask[px]) d[px*4+3]=255;
+  ctx.putImageData(img,0,0); return c;
+}
+function renderPlateStroke(){
+  brushCtx.clearRect(0,0,PW,PH);
+  brushCtx.drawImage(strokeCanvas,0,0);
+  brushCtx.globalCompositeOperation="destination-in";
+  brushCtx.drawImage(plateMaskCanvas,0,0);
+  brushCtx.globalCompositeOperation="source-over";
+}
+$("plateWrap").addEventListener("pointerdown",function(ev){
+  ev.preventDefault(); hideMenu();
+  if(!plateReady||view!=="plate") return;
+  var p=platePoint(ev), pt=nearestOpen(p[0],p[1]);
+  if(!pt) return;
+  if(tool==="fill"){
+    var res=floodIndices(pt[0],pt[1],null);
+    if(!res.idx.length) return;
+    platePushUndo();
+    var imgData=colorCtx.getImageData(0,0,PW,PH);
+    paintIndices(imgData,res.idx,color,true);
+    colorCtx.putImageData(imgData,0,0);
+    pop(); plateCommit();
+  }else{
+    var res2=floodIndices(pt[0],pt[1],null);
+    if(!res2.idx.length) return;
+    platePushUndo();
+    plateMaskCanvas=maskCanvasFrom(res2.mask);
+    strokeCanvas=document.createElement("canvas");
+    strokeCanvas.width=PW; strokeCanvas.height=PH;
+    var sctx=strokeCanvas.getContext("2d");
+    sctx.strokeStyle=color; sctx.fillStyle=color;
+    sctx.lineCap="round"; sctx.lineJoin="round";
+    sctx.lineWidth=brushSize*1.7;
+    plateStroke={last:p};
+    platePointer=ev.pointerId;
+    sctx.beginPath(); sctx.arc(p[0],p[1],brushSize*0.85,0,7); sctx.fill();
+    renderPlateStroke(); pop();
+    try{ $("plateWrap").setPointerCapture(ev.pointerId); }catch(e){}
+  }
+});
+$("plateWrap").addEventListener("pointermove",function(ev){
+  if(!plateStroke||ev.pointerId!==platePointer) return;
+  ev.preventDefault();
+  var p=platePoint(ev), sctx=strokeCanvas.getContext("2d");
+  sctx.beginPath();
+  sctx.moveTo(plateStroke.last[0],plateStroke.last[1]);
+  sctx.lineTo(p[0],p[1]); sctx.stroke();
+  plateStroke.last=p;
+  renderPlateStroke();
+});
+function endPlateStroke(ev){
+  if(!plateStroke||(ev&&ev.pointerId!==platePointer)) return;
+  colorCtx.drawImage($("brushCanvas"),0,0);
+  brushCtx.clearRect(0,0,PW,PH);
+  plateStroke=null; platePointer=null;
+  plateCommit();
+}
+$("plateWrap").addEventListener("pointerup",endPlateStroke);
+$("plateWrap").addEventListener("pointercancel",endPlateStroke);
+$("plateWrap").addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
+
+function exportPlatePNG(blank,forPrint){
+  var canvas=document.createElement("canvas"); canvas.width=PW; canvas.height=PH;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,PW,PH);
+  if(!blank) ctx.drawImage($("colorCanvas"),0,0);
+  ctx.globalCompositeOperation="multiply";
+  ctx.drawImage($("plateImg"),0,0,PW,PH);
+  ctx.globalCompositeOperation="source-over";
+  canvas.toBlob(function(blob){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    var name=(curAlbum.names[curPlate]||albumName(curAlbum))
+      .replace(/[^\wàèéìòùÀÈÉÌÒÙ ]/g,"").trim().replace(/\s+/g,"-").toLowerCase();
+    a.download=name+(blank?"-bianco-e-nero-da-stampare":(forPrint?"-a-colori-da-stampare":""))+".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  },"image/png");
+}
+
+/* ============================== buy sheet ============================== */
+/* Manual purchase flow, no fake checkout:
+   - PayPal.Me takes the 0.99 euro payment; the buyer writes the album
+     name and their email in the payment note and receives that album's
+     unlock code by email after manual verification.
+   - Card payment (Stripe/Ko-fi) plugs in here: paste its checkout URL
+     into CARD_CHECKOUT_URL and the card option becomes a real payment
+     button. While empty it explains that it is coming soon.
+   - Only SHA-256 hashes of the codes live in this page, never the
+     codes themselves. An unlocked album is remembered on this device. */
+var PAYPAL_URL="https://paypal.me/Marcorifuggio/0.99EUR";
+var CARD_CHECKOUT_URL="";
+var UNLOCK_HASHES={
+ "animali":"0a49cee3cd27d3e04eb0c301e9133b63ded8f067ed470e202917023486e17b33",
+ "primi-disegni":"bf5342cc20e540ff3443a6b73a639936a01122a9cea4074b202963513c346e87",
+ "stagioni":"e08f25fa102fea55fbf96361f33ad867ccf9a2ad5bf014d653a3938f6aa43923",
+ "fattoria":"844e4532352e296a797d568998bf8f1d3f81aaa3a367330f9a6fc4d23132292a",
+ "mare":"f2e9b2a109fa532ec585b70c6729ca55b93a9d2db22feae757848403e7840162",
+ "dinosauri":"570afce9162f1326c120cf87ad12e6ea306b86fd9b47d1e07faf6c00268061d9",
+ "geografia":"f9b72fe62a6a1c115f43aa3296ec48c56dee575c696916e631967295fc9efef2",
+ "storia":"037bf195b63d4e819c678c0b7165fa76d667219b9e9e4946a3a54edfabe8fa96",
+ "natura":"cae239bbb72822239036ffc73606c43050161f9bdb0df6af0b723fe23f59252d",
+ "citta":"a7e2d5d5c5f59418f8b3ec3d64c0638406bb30ddb5f35d5cae2e6ee4f00d3f80",
+ "inglese":"ff9cdf73976c3c3f4fba4783ae59b48fb201a2d669358bb26f0e471afee2b31d",
+ "spagnolo":"df9f0eac12ea631100cb27c3cc53ae6c63fe3b2f5cfb4b3d7a70d3880dcec1ee",
+ "francese":"d35d99ac394b8c6f0af379f190f0e397c6ac230a029c980de059f51b11573bf7",
+ "tedesco":"dbbb49de4e7d62bed49cb859a78d0d7d258ec9ac140e43fbfaadf8f910c1232f",
+ "mandala-facili":"0fcd6f5f3ef4ff02588e0e46de66d0dc0073e798e0f7b2e6a51f880ab621e63e",
+ "mandala-complessi":"b0f455f66cdd8cfdae83e7f5a0948b678642ba0e71e71f03adc0de9ec1f9528c",
+ "lettere":"c0f8972b9dbec9f72cd1e85ac4e59ad769f1534120d4836c668efb5a893a3bc9",
+ "numeri":"b20c0a2cd83251bfa4dc6f0b0c05c0815c0b01f50c0327085a4fccfc7bab41c3",
+ "prime-storie":"2df89db61ef70200e89597a28787498b24ef109a05eb97d5e8b6a2d2c1676294",
+ "storie-bilingui":"d7143399eeb6e4e7028eea6c650f1c7cbe9e51739c2a35128ff7032e365b80a5",
+ "natale":"4dbbb8561e5375e9a970e16dca2a5db8b63767d07b043ac6cad35091a6f43689",
+ "befana":"cef7a89a0a86b364119d70fc9fc418fecf1f1f6f197b8af0a054a0504da3189d",
+ "carnevale":"b58f1b33e5803111830c452fb8bf5f44c1ca24bf5db34275d52441b301bd8709",
+ "san-valentino":"f65e90a5ac950d4d23b383b910541de1ef8c7d206f1367fd81da25a9639693b5",
+ "festa-papa":"c573e34e2d5c3b9a86135b3811fb2707fa4aeb94061b4979e70e0f03824cb4a8",
+ "pasqua":"2904eb9b4ab079babc4747b0d187cd48b7d25be6bc3ed9b07bffe0bf17183170",
+ "festa-mamma":"0b0fa7a6a9a26ea1c5b916e3988751b0e4d0b0daf4f4b520c43f71ddeada4536",
+ "estate":"858722d0aafb6be3da3dd9670cc0c73011eb42038ce19fad8af69c02acbfbd3b",
+ "scuola":"c20debd5c1395514c71711c9f3cefdd6cd39b78642602ac52a86edc7a31bc712",
+ "halloween":"4bf85c4452510fe5b808b6d503405e1c36f34807bb00dc495bc01f88b3df9417",
+ "compleanno":"881fe8626794a247bf450bb254bb66b6795fbcfc52e0d3f708e26b358057a268"
+};
+var unlockedAlbums=[];
+try{
+  unlockedAlbums=JSON.parse(localStorage.getItem("tocca-e-colora-sbloccati")||"[]")||[];
+}catch(e){ unlockedAlbums=[]; }
+function isUnlocked(album){
+  return !!album && (album.freeFull || unlockedAlbums.indexOf(album.id)>=0);
+}
+function rememberUnlock(album){
+  if(unlockedAlbums.indexOf(album.id)<0) unlockedAlbums.push(album.id);
+  try{ localStorage.setItem("tocca-e-colora-sbloccati",JSON.stringify(unlockedAlbums)); }catch(e){}
+}
+function sha256Hex(text){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes=[],i,j;
+  var utf8=unescape(encodeURIComponent(text));
+  for(i=0;i<utf8.length;i++) bytes.push(utf8.charCodeAt(i));
+  var bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  for(i=7;i>=0;i--) bytes.push(Math.floor(bitLen/Math.pow(2,i*8))%256);
+  function rotr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  var w=new Array(64);
+  for(i=0;i<bytes.length;i+=64){
+    for(j=0;j<16;j++)
+      w[j]=(bytes[i+j*4]<<24)|(bytes[i+j*4+1]<<16)|(bytes[i+j*4+2]<<8)|bytes[i+j*4+3];
+    for(j=16;j<64;j++){
+      var s0=rotr(w[j-15],7)^rotr(w[j-15],18)^(w[j-15]>>>3);
+      var s1=rotr(w[j-2],17)^rotr(w[j-2],19)^(w[j-2]>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(j=0;j<64;j++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var maj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+maj)|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    H=[(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,
+       (H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map(function(x){
+    return ("00000000"+(x>>>0).toString(16)).slice(-8);
+  }).join("");
+}
+function openBuy(album){
+  buyAlbum=album;
+  $("buyCover").src=coverSrc(album);
+  $("buyCover").alt=albumName(album);
+  $("buyTitle").textContent=albumName(album);
+  $("buyPrice").textContent=STR[lang].buyPrice;
+  $("buyText").textContent=STR[lang].buyText(album.free);
+  $("buyBtn").textContent=STR[lang].buyBtn;
+  $("buyFreeBtn").textContent=STR[lang].buyFreeBtn(album.free);
+  $("buySteps").innerHTML=STR[lang].buySteps(albumName(album)).map(function(st){
+    return "<li>"+st+"</li>";
+  }).join("");
+  $("cardTitle").textContent=STR[lang].cardTitle;
+  $("cardSub").textContent=STR[lang].cardSub;
+  $("cardBtn").setAttribute("aria-expanded","false");
+  $("buyExplain").textContent=STR[lang].cardExplain;
+  $("buyExplain").hidden=true;
+  $("codeLabel").textContent=STR[lang].codeLabel;
+  $("codeBtn").textContent=STR[lang].codeBtn;
+  $("codeInput").value="";
+  $("codeStatus").hidden=true;
+  $("buyNote").textContent=STR[lang].buyNote;
+  $("buyClose").textContent=STR[lang].close;
+  $("buyModal").classList.add("open");
+}
+function closeBuy(){ $("buyModal").classList.remove("open"); }
+$("buyBtn").addEventListener("click",function(){
+  pop();
+  window.open(PAYPAL_URL,"_blank","noopener");
+});
+$("cardBtn").addEventListener("click",function(){
+  pop();
+  if(CARD_CHECKOUT_URL){ window.open(CARD_CHECKOUT_URL,"_blank","noopener"); return; }
+  /* Card checkout not connected yet: explain instead of a dead button. */
+  var ex=$("buyExplain"), open=ex.hidden;
+  ex.hidden=!open;
+  $("cardBtn").setAttribute("aria-expanded",String(open));
+  if(open) ex.scrollIntoView({block:"nearest"});
+});
+function tryUnlockCode(){
+  if(!buyAlbum) return;
+  var raw=$("codeInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  var st=$("codeStatus");
+  if(raw && sha256Hex(buyAlbum.id+":"+raw)===UNLOCK_HASHES[buyAlbum.id]){
+    rememberUnlock(buyAlbum);
+    st.textContent=STR[lang].codeOk;
+    st.className="code-status ok";
+    st.hidden=false;
+    fanfare(); confetti();
+    buildGallery();
+    if(curAlbum===buyAlbum) refreshPlateHeader();
+    setTimeout(function(){
+      closeBuy();
+      galleryView={type:"plates",album:buyAlbum};
+      buildGallery();
+      $("galleryBack").classList.add("open");
+    },1400);
+  }else{
+    st.textContent=STR[lang].codeErr;
+    st.className="code-status err";
+    st.hidden=false;
+    pop();
+  }
+}
+$("codeBtn").addEventListener("click",tryUnlockCode);
+$("codeInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ ev.preventDefault(); tryUnlockCode(); }
+});
+$("buyClose").addEventListener("click",function(){ closeBuy(); pop(); });
+$("buyFreeBtn").addEventListener("click",function(){
+  closeBuy(); pop();
+  if(buyAlbum){ galleryView={type:"plates",album:buyAlbum}; buildGallery();
+    $("galleryBack").classList.add("open"); }
+});
+$("buyModal").addEventListener("click",function(e){ if(e.target===this) closeBuy(); });
+
+/* ============================== gallery overlay ============================== */
+/* Two levels: album catalog (covers, free previews, 50 plates / 0.99 euro
+   on locked albums) then the plates of one album. The 9 starter SVG
+   drawings stay as a free "special pictures" album. */
+function buildGallery(){
+  var s=STR[lang], box=$("gallery"); box.innerHTML="";
+  var inAlbums=galleryView.type==="albums";
+  $("galleryBackBtn").hidden=inAlbums;
+  $("galleryBackBtn").innerHTML=ICONS.chevL;
+  $("galleryBackBtn").setAttribute("aria-label",s.backToAlbums);
+  $("giftBanner").hidden=!inAlbums;
+  $("giftBanner").innerHTML=ICONS.gift+"<span>"+s.giftBanner+"</span>";
+  $("filterRow").hidden=!inAlbums;
+  if(inAlbums){
+    $("ui-gallery").textContent=s.gallery;
+    $("ui-hint").textContent=s.hint;
+    buildFilters(); buildAlbumCards(box);
+  }else if(galleryView.type==="starter"){
+    $("ui-gallery").textContent=s.starterName;
+    $("ui-hint").textContent=s.starterMeta;
+    buildStarterCards(box);
+  }else{
+    var album=galleryView.album;
+    $("ui-gallery").textContent=albumName(album);
+    $("ui-hint").textContent=album.freeFull
+      ? s.giftBadge+" · "+s.plates(album.total)
+      : (isUnlocked(album)? s.unlockedBadge+" · "+s.plates(album.total)
+        : s.freePlates(album.free)+" · "+s.priceBadge);
+    buildPlateCards(box,album);
+  }
+  box.scrollTop=0;
+}
+function buildFilters(){
+  var s=STR[lang], row=$("filterRow"); row.innerHTML="";
+  [["all",s.filterAll],["gift",s.filterGift],["paid",s.filterPaid]].forEach(function(f){
+    var b=document.createElement("button");
+    b.className="filter-chip"+(galleryFilter===f[0]?" sel":"");
+    b.textContent=f[1];
+    b.addEventListener("click",function(){ galleryFilter=f[0]; buildGallery(); pop(); });
+    row.appendChild(b);
+  });
+}
+function albumVisible(album){
+  if(galleryFilter==="gift") return album.freeFull;
+  if(galleryFilter==="paid") return !album.freeFull;
+  return true;
+}
+function buildAlbumCards(box){
+  var s=STR[lang];
+  if(galleryFilter!=="paid"){
+    var st=document.createElement("button");
+    st.className="album-card"+(view==="svg"?" sel":"");
+    st.setAttribute("aria-label",s.starterName);
+    st.innerHTML='<span class="art" style="display:block;background:#fff;border-radius:13px;overflow:hidden;pointer-events:none">'+
+      '<svg viewBox="0 0 600 600" aria-hidden="true" style="display:block;width:100%;height:auto">'+DRAWINGS[0].svg+'</svg></span>'+
+      '<span class="name">'+s.starterName+'</span>'+
+      '<span class="meta">'+s.starterMeta+'</span>'+
+      '<span class="badge free">'+s.freeBadge+'</span>';
+    st.addEventListener("click",function(){
+      galleryView={type:"starter",album:null}; buildGallery(); pop();
+    });
+    box.appendChild(st);
+  }
+  ALBUMS.filter(albumVisible).forEach(function(album){
+    var b=document.createElement("button");
+    b.className="album-card"+(curAlbum===album?" sel":"");
+    b.setAttribute("aria-label",albumName(album));
+    var badges=album.freeFull
+      ? '<span class="badge gift">'+s.giftBadge+'</span>'
+      : (isUnlocked(album)
+        ? '<span class="badge unlocked">'+s.unlockedBadge+'</span>'
+        : '<span class="badge preview">'+s.previewBadge(album.free)+'</span><br>'+
+          '<span class="badge price">'+s.priceBadge+'</span>');
+    var meta=album.age+" "+s.years+" · "+s.plates(album.total);
+    b.innerHTML='<img class="cover" loading="lazy" src="'+coverSrc(album)+'" alt="">'+
+      (isUnlocked(album)?"":'<span class="lock-dot">'+ICONS.lock+'</span>')+
+      '<span class="name">'+albumName(album)+'</span>'+
+      '<span class="meta">'+meta+'</span>'+badges;
+    b.addEventListener("click",function(){
+      galleryView={type:"plates",album:album}; buildGallery(); pop();
+    });
+    box.appendChild(b);
+  });
+}
+function buildPlateCards(box,album){
+  var s=STR[lang];
+  for(var i=0;i<album.total;i++){
+    (function(i){
+      var locked=i>=album.free && !isUnlocked(album);
+      var b=document.createElement("button");
+      b.className="thumb"+(locked?" locked":"")+
+        ((curAlbum===album&&curPlate===i)?" sel":"");
+      b.setAttribute("aria-label",(album.names[i]||albumName(album))+
+        (locked?" · "+s.priceBadge:""));
+      var art=(locked&&HAS_EMBEDDED&&!window.__EMBEDDED_IMAGES__["assets/albums/"+album.id+"/lock-"+(i+1<10?"0":"")+(i+1)+".jpg"])
+        ? '<span class="plate-img locked-placeholder" aria-hidden="true">'+ICONS.lock+'</span>'
+        : '<img class="plate-img" loading="lazy" alt="" src="'+(locked?lockSrc(album,i):plateSrc(album,i))+'">';
+      b.innerHTML=art+
+        (locked?'<span class="lock-dot">'+ICONS.lock+'</span>':"")+
+        '<span class="name">'+(album.names[i]||(i+1))+'</span>'+
+        '<span class="meta">'+(locked?s.lockedMeta:(album.freeFull?s.giftBadge:(isUnlocked(album)&&i>=album.free?s.unlockedBadge:s.freeBadge)))+'</span>'+
+        (locked?'<span class="badge price">'+s.priceOnly+'</span>':"");
+      b.addEventListener("click",function(){
+        pop();
+        if(locked){ openBuy(album); return; }
+        openPlate(album,i); closeGallery();
+      });
+      box.appendChild(b);
+    })(i);
+  }
+}
+function buildStarterCards(box){
+  DRAWINGS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="thumb"; b.dataset.id=d.id;
+    b.setAttribute("aria-label",d.name[lang]);
+    b.innerHTML='<span class="art"><svg viewBox="0 0 600 600" aria-hidden="true">'+d.svg+'</svg></span>'+
+      '<span class="name">'+d.name[lang]+'</span>'+
+      '<span class="meta">'+d.age+' '+STR[lang].years+' · '+d.level[lang]+'</span>'+
+      '<span class="done-slot"></span>';
+    b.addEventListener("click",function(){
+      current=d; renderDrawing(); closeGallery(); pop();
+    });
+    box.appendChild(b);
+  });
+  markGallery();
+}
+function markGallery(){
+  Array.prototype.forEach.call($("gallery").children,function(el){
+    if(!el.dataset||!el.dataset.id) return;
+    var d=DRAWINGS.filter(function(x){return x.id===el.dataset.id})[0];
+    if(!d) return;
+    el.classList.toggle("sel",view==="svg"&&d===current);
+    var slot=el.querySelector(".done-slot");
+    if(slot){
+      var complete=fills[d.id] && coloredCount(d)===regionCount(d);
+      slot.innerHTML=complete?'<span class="done">✓ '+STR[lang].done+'</span>':"";
+    }
+  });
+}
+function openGallery(){ buildGallery(); $("galleryBack").classList.add("open"); }
+function closeGallery(){ $("galleryBack").classList.remove("open"); }
+$("galleryBtn").addEventListener("click",function(){ openGallery(); pop(); });
+$("galleryClose").addEventListener("click",function(){ closeGallery(); pop(); });
+$("galleryBackBtn").addEventListener("click",function(){
+  galleryView={type:"albums",album:null}; buildGallery(); pop();
+});
+$("galleryBack").addEventListener("click",function(e){ if(e.target===this) closeGallery(); });
+
+
+/* ============================== language & chrome ============================== */
+function applyLang(){
+  var s=STR[lang];
+  document.documentElement.lang=lang;
+  $("ui-title").textContent=s.title;
+  $("ui-gallery").textContent=s.gallery;
+  $("ui-hint").textContent=s.hint;
+  $("ui-footer").textContent=s.footer;
+  refreshLocalBanner();
+  $("galleryBtn").innerHTML=ICONS.gallery+'<span class="lbl">'+s.drawings+'</span>';
+  $("installBtn").innerHTML=ICONS.install+'<span class="lbl">'+s.install+'</span>';
+  $("installBtn").setAttribute("aria-label",s.installTitle);
+  $("giftStripIco").innerHTML=ICONS.gift;
+  if(!$("giftDownloadBtn").disabled) $("giftStripText").textContent=s.giftStrip;
+  $("giftDownloadBtn").innerHTML=ICONS.download+'<span>'+s.giftDownload+'</span>';
+  $("giftStripClose").innerHTML=ICONS.close;
+  $("giftStripClose").setAttribute("aria-label",s.close);
+  $("fullBtn").innerHTML=ICONS.expand+s.fullscreen;
+  updateRotateBtn();
+  buildInstallModal();
+  $("galleryClose").innerHTML=ICONS.close;
+  $("galleryClose").setAttribute("aria-label",s.close);
+  $("prevBtn").innerHTML=ICONS.chevL;
+  $("prevBtn").setAttribute("aria-label",s.prev);
+  $("nextBtn").innerHTML=ICONS.chevR;
+  $("nextBtn").setAttribute("aria-label",s.next);
+  $("fillModeBtn").innerHTML=ICONS.drop+s.fillMode;
+  $("brushModeBtn").innerHTML=ICONS.brush+s.brushMode;
+  $("menuToggle").innerHTML=s.menu+ICONS.chevD;
+  $("undoBtn").innerHTML=ICONS.undo+s.undo;
+  $("redoBtn").innerHTML=ICONS.redo+s.redo;
+  $("magicBtn").innerHTML=ICONS.magic+s.magic;
+  $("resetBtn").innerHTML=ICONS.reset+s.reset;
+  $("dlBtn").innerHTML=ICONS.download+s.download;
+  $("printBtn").innerHTML=ICONS.print+s.print;
+  $("printTitle").textContent=s.printTitle;
+  $("printIntro").textContent=s.printIntro;
+  $("printColorTitle").textContent=s.printColor;
+  $("printColorSub").textContent=s.printColorSub;
+  $("printBlankTitle").textContent=s.printBlank;
+  $("printBlankSub").textContent=s.printBlankSub;
+  $("printNote").textContent=s.printNote;
+  $("printClose").textContent=s.close;
+  $("resetTitle").textContent=s.resetTitle;
+  $("resetText").textContent=s.resetText;
+  $("resetYes").textContent=s.yes;
+  $("resetNo").textContent=s.no;
+  $("celebrateTitle").textContent=s.celebrate;
+  $("celebrateText").textContent=s.celebrateText;
+  $("celebrateBtn").textContent=s.celebrateBtn;
+  $("langBtn").textContent=lang==="it"?"EN":"IT";
+  updateSoundBtn();
+  setTool(tool);
+  buildPalette(); buildEffects(); buildBrushSizes(); updateChosen();
+  buildGallery();
+  if(view==="plate"&&curAlbum){ refreshPlateHeader(); updatePlateProgress(); updateUndoBtns(); }
+  else renderDrawing();
+  if(buyAlbum&&$("buyModal").classList.contains("open")) openBuy(buyAlbum);
+}
+function updateSoundBtn(){
+  $("soundBtn").innerHTML=(soundOn?ICONS.sound:ICONS.mute)+'<span class="lbl">'+STR[lang][soundOn?"soundOn":"soundOff"]+'</span>';
+  $("soundBtn").setAttribute("aria-pressed",String(soundOn));
+  $("soundBtn").setAttribute("aria-label",STR[lang][soundOn?"soundOn":"soundOff"]);
+}
+$("langBtn").addEventListener("click",function(){ lang=lang==="it"?"en":"it"; applyLang(); pop(); });
+$("soundBtn").addEventListener("click",function(){ soundOn=!soundOn; updateSoundBtn(); if(soundOn) pop(); });
+
+/* ============================== installable app (PWA) ============================== */
+var deferredInstall=null;
+function isInstalledApp(){
+  return window.matchMedia("(display-mode: fullscreen)").matches ||
+         window.matchMedia("(display-mode: standalone)").matches ||
+         window.navigator.standalone===true;
+}
+var giftStripDismissed=false;
+function refreshInstallBtn(){
+  var installed=isInstalledApp();
+  $("installBtn").hidden=installed||IS_LOCAL_FILE;
+  /* The complete-file download sits up front, not buried in a modal:
+     hidden only where it makes no sense (already the complete file,
+     a lone page file with no images to fetch, installed app, dismissed). */
+  $("giftStrip").hidden=giftStripDismissed||installed||IS_LOCAL_FILE||HAS_EMBEDDED;
+}
+$("giftStripClose").addEventListener("click",function(){
+  giftStripDismissed=true; refreshInstallBtn(); pop();
+});
+window.addEventListener("beforeinstallprompt",function(ev){
+  ev.preventDefault();               /* we show it from our own button */
+  deferredInstall=ev;
+  refreshInstallBtn();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstall=null;
+  refreshInstallBtn();
+  fanfare();
+});
+function detectedPlatform(){
+  var ua=navigator.userAgent||"";
+  if(/iPad|iPhone|iPod/.test(ua) ||
+     (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1)) return "ios";
+  if(/Android/.test(ua)) return "android";
+  return "pc";
+}
+function buildInstallModal(){
+  var s=STR[lang], mine=detectedPlatform();
+  $("installTitle").textContent=s.installTitle;
+  $("installIntro").textContent=s.installIntro;
+  $("downloadAppBox").hidden=HAS_EMBEDDED;
+  $("downloadAppBtn").textContent=s.downloadApp;
+  if(!$("downloadAppBtn").disabled) $("downloadAppNote").textContent=s.downloadAppNote;
+  $("installWarn").textContent=s.installWarn;
+  $("installOffline").textContent=s.installOffline;
+  $("installClose").textContent=s.close;
+  var secs=s.installSecs.slice().sort(function(a,b){
+    return (a.id===mine?0:1)-(b.id===mine?0:1);
+  });
+  $("installSections").innerHTML=secs.map(function(sec){
+    return '<section class="install-sec"><h4>'+sec.head+
+      (sec.id===mine?'<span class="badge">'+s.yourDevice+'</span>':"")+
+      '</h4><ol>'+sec.steps.map(function(st){return "<li>"+st+"</li>"}).join("")+
+      '</ol></section>';
+  }).join("");
+}
+$("installBtn").addEventListener("click",function(){
+  pop();
+  if(deferredInstall){
+    var promptEvent=deferredInstall;
+    deferredInstall=null;
+    var showInstallPrompt=promptEvent.prompt.bind(promptEvent);
+    showInstallPrompt();
+    if(promptEvent.userChoice){
+      promptEvent.userChoice.then(function(choice){
+        if(choice && choice.outcome!=="accepted"){
+          $("installModal").classList.add("open");
+        }
+      }).catch(function(){});
+    }
+  }else{
+    $("installModal").classList.add("open");
+  }
+});
+$("installClose").addEventListener("click",function(){
+  $("installModal").classList.remove("open"); pop();
+});
+$("installModal").addEventListener("click",function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+
+/* Download the complete app as ONE file: this page plus every album
+   cover and free plate embedded in it, so the downloaded copy shows
+   its images even opened from the phone's files, with no internet.
+   (Downloading the page alone leaves the images behind: see the
+   warning in this same modal.) Locked previews stay out, to keep
+   the file as small as possible; their cards keep name and badge. */
+function completeFilePaths(){
+  var paths=[];
+  ALBUMS.forEach(function(album){
+    paths.push("assets/albums/"+album.id+"/cover-it.webp");
+    paths.push("assets/albums/"+album.id+"/cover-en.webp");
+    var free=album.freeFull?album.total:album.free;
+    for(var i=0;i<free;i++)
+      paths.push("assets/albums/"+album.id+"/"+(i+1<10?"0":"")+(i+1)+".png");
+  });
+  return paths;
+}
+function fetchAsDataUrl(path){
+  return fetch(path).then(function(res){
+    if(!res.ok) throw new Error(path);
+    return res.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve,reject){
+      var reader=new FileReader();
+      reader.onload=function(){ resolve(reader.result); };
+      reader.onerror=reject;
+      reader.readAsDataURL(blob);
+    });
+  });
+}
+function downloadCompleteApp(){
+  var btn=$("downloadAppBtn"), note=$("downloadAppNote"), s=STR[lang];
+  var stripBtn=$("giftDownloadBtn"), stripText=$("giftStripText");
+  if(btn.disabled) return;
+  btn.disabled=true; stripBtn.disabled=true; pop();
+  function status(text){ note.textContent=text; stripText.textContent=text; }
+  var paths=completeFilePaths(), embedded={}, done=0, next=0;
+  status(s.downloading(0,paths.length));
+  function worker(){
+    if(next>=paths.length) return Promise.resolve();
+    var path=paths[next++];
+    return fetchAsDataUrl(path).then(function(dataUrl){
+      embedded[path]=dataUrl;
+      done++;
+      if(done%10===0||done===paths.length)
+        status(s.downloading(done,paths.length));
+      return worker();
+    });
+  }
+  var workers=[];
+  for(var w=0;w<6;w++) workers.push(worker());
+  Promise.all(workers).then(function(){
+    /* Serialize the page as it stands instead of fetching it again:
+       the scripts rebuild every dynamic part on open, and this also
+       works where re-fetching the page itself is not allowed. */
+    return "<!doctype html>\n"+document.documentElement.outerHTML;
+  }).then(function(html){
+    html=html
+      .replace(/<link rel="manifest"[^>]*>/,"")
+      .replace(/<link rel="apple-touch-icon"[^>]*>/,"")
+      .replace(/<link rel="icon"[^>]*>/,"")
+      .replace("<script>",
+        "<script>window.__EMBEDDED_IMAGES__="+JSON.stringify(embedded)+";<\/script>\n<script>");
+    var url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+    var a=document.createElement("a");
+    a.href=url; a.download="tocca-e-colora.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+    status(s.downloadDone);
+    btn.disabled=false; stripBtn.disabled=false;
+  }).catch(function(){
+    status(s.downloadFail);
+    btn.disabled=false; stripBtn.disabled=false;
+  });
+}
+$("downloadAppBtn").addEventListener("click",downloadCompleteApp);
+$("giftDownloadBtn").addEventListener("click",downloadCompleteApp);
+
+/* «Gira / Tablet»: turn sideways even where the page itself will not.
+   First choice is the real thing — fullscreen plus an orientation
+   lock to landscape. Where that is refused or silently ignored
+   (webview pinned to portrait, auto-rotate locked on the phone),
+   the layout rotates itself 90 degrees instead (body.sim-landscape),
+   with the same side dock as a tablet held sideways. The button then
+   reads «Verticale» and puts everything back. */
+var rotateMode="normal";      /* "normal" | "real" (device turned) | "sim" */
+var rotateTimer=null, menuBeforeSim=true;
+function isLandscapeViewport(){ return window.innerWidth>window.innerHeight; }
+function updateRotateBtn(){
+  var s=STR[lang], turned=rotateMode!=="normal";
+  $("rotateBtn").innerHTML=ICONS.rotate+
+    '<span class="lbl">'+(turned?s.rotateBack:s.rotate)+'</span>';
+  $("rotateBtn").setAttribute("aria-pressed",String(turned));
+  $("rotateBtn").setAttribute("aria-label",turned?s.rotateBackAria:s.rotateAria);
+}
+function setRotateMode(mode){
+  var wasSim=rotateMode==="sim";
+  rotateMode=mode;
+  simLandscape=(mode==="sim");
+  document.body.classList.toggle("sim-landscape",simLandscape);
+  if(simLandscape && !wasSim){
+    /* short side dock: colors first, tools one «Menu» tap away */
+    menuBeforeSim=menuOpen;
+    setMenu(false);
+    window.scrollTo(0,0);
+  }else if(!simLandscape && wasSim){
+    setMenu(menuBeforeSim);
+  }
+  updateRotateBtn();
+}
+function lockOrientation(which){
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      var p=screen.orientation.lock(which);
+      if(p && p.catch) p.catch(function(){});
+      return p||null;
+    }
+  }catch(e){}
+  return null;
+}
+function unlockOrientation(){
+  try{
+    if(screen.orientation && screen.orientation.unlock)
+      screen.orientation.unlock();
+  }catch(e){}
+}
+function requestFullscreen(){
+  var root=document.documentElement;
+  var req=root.requestFullscreen || root.webkitRequestFullscreen;
+  if(!req) return null;
+  try{
+    var p=req.call(root,{navigationUI:"hide"});
+    return (p && p.then) ? p : Promise.resolve();
+  }catch(e){
+    try{
+      var p2=req.call(root);
+      return (p2 && p2.then) ? p2 : Promise.resolve();
+    }catch(e2){ return Promise.reject(e2); }
+  }
+}
+function exitFullscreen(){
+  try{
+    if(document.fullscreenElement && document.exitFullscreen)
+      document.exitFullscreen();
+    else if(document.webkitFullscreenElement && document.webkitExitFullscreen)
+      document.webkitExitFullscreen();
+  }catch(e){}
+}
+function toggleRotate(){
+  pop();
+  if(rotateMode!=="normal"){
+    if(rotateTimer){ clearTimeout(rotateTimer); rotateTimer=null; }
+    setRotateMode("normal");
+    unlockOrientation();
+    exitFullscreen();
+    return;
+  }
+  if(isLandscapeViewport()){
+    /* already sideways: fullscreen + lock just keeps it there */
+    var already=requestFullscreen();
+    if(already) already.then(function(){ lockOrientation("landscape"); })
+                       .catch(function(){});
+    setRotateMode("real");
+    return;
+  }
+  /* Portrait: try to really turn; if the viewport is still portrait
+     after a short wait (or fullscreen/lock is refused outright),
+     rotate the layout ourselves. */
+  var settled=false;
+  function settle(){
+    if(settled) return;
+    settled=true;
+    if(rotateTimer){ clearTimeout(rotateTimer); rotateTimer=null; }
+    setRotateMode(isLandscapeViewport() ? "real" : "sim");
+  }
+  rotateTimer=setTimeout(settle,650);
+  var fs=requestFullscreen();
+  if(!fs){ settle(); return; }
+  fs.then(function(){
+    var lock=lockOrientation("landscape");
+    if(lock && lock.then){
+      lock.then(function(){
+        /* lock accepted: give the device a moment to actually turn,
+           the timer above decides real vs simulated */
+        if(isLandscapeViewport()) settle();
+      }).catch(settle);
+    }
+    /* no lock API: the timer decides */
+  }).catch(settle);
+}
+$("rotateBtn").addEventListener("click",toggleRotate);
+/* The menu's «Intero» does the same thing, so it also works where
+   fullscreen is unavailable instead of being a dead/hidden button. */
+$("fullBtn").addEventListener("click",toggleRotate);
+/* If the device does turn on its own, hand over to the real layout;
+   if it turns back (or fullscreen ends) in portrait, reset the button. */
+function syncRotateMode(){
+  if(rotateMode==="sim" && isLandscapeViewport())
+    setRotateMode("real");
+  else if(rotateMode==="real" && !isLandscapeViewport() &&
+          !document.fullscreenElement && !document.webkitFullscreenElement)
+    setRotateMode("normal");
+}
+window.addEventListener("resize",syncRotateMode);
+window.addEventListener("orientationchange",syncRotateMode);
+document.addEventListener("fullscreenchange",syncRotateMode);
+document.addEventListener("webkitfullscreenchange",syncRotateMode);
+/* Installed app: ask for landscape on the first touch. */
+document.addEventListener("pointerdown",function(){
+  if(isInstalledApp() && rotateMode==="normal") lockOrientation("landscape");
+},{once:true});
+
+/* Offline: cache the app and every drawing (they live in this page).
+   A service worker can only control pages at or below its own folder,
+   so when the app is published on its own web address, sw.js must sit
+   next to index.html: we try that first, then fall back to assets/. */
+if("serviceWorker" in navigator &&
+   (location.protocol==="https:" || location.hostname==="localhost")){
+  window.addEventListener("load",function(){
+    var inFrame=false;
+    try{ inFrame=window.top!==window.self; }catch(e){ inFrame=true; }
+    if(inFrame){
+      navigator.serviceWorker.register("assets/sw.js").catch(function(){});
+    }else{
+      navigator.serviceWorker.register("sw.js").catch(function(){
+        return navigator.serviceWorker.register("assets/sw.js");
+      }).catch(function(){});
+    }
+  });
+}
+
+applyLang();
+setMenu(true);
+refreshInstallBtn();
+openPlate(ALBUMS.filter(function(a){return a.id==="natale"})[0],0);
+</script>
+</body>
+</html>
