@@ -1112,12 +1112,12 @@ var STR={
    buyBtn:"Compra con PayPal · 0,99 €",
    buyFreeBtn:function(n){return "Colora le "+n+" gratis"},
    buySteps:function(name){return [
-     "Paga 0,99 € con PayPal (se l'importo non è già impostato, scrivi tu 0,99 €).",
-     "Nella nota del pagamento scrivi il nome dell'album «"+name+"» e la tua email.",
+     "Paga 0,99 € con PayPal oppure con carta (pulsante Carta senza PayPal).",
+     "Con PayPal scrivi nella nota album «"+name+"» e tua email. Con carta scrivi a six7aurashop@gmail.com album «"+name+"» e email usata per pagare.",
      "Dopo la verifica manuale del pagamento ricevi via email il codice di sblocco: i tempi sono manuali, non è immediato.",
      "Inserisci il codice qui sotto: l'album si sblocca su questo dispositivo."];},
-   cardTitle:"Carta senza PayPal",cardSub:"In arrivo: pagamento con carta da collegare",
-   cardExplain:"Il pagamento con carta (Stripe/Ko-fi) è in arrivo: il collegamento non è ancora attivo, quindi ora non viene addebitato nulla. Intanto puoi comprare con PayPal oppure colorare le 12 tavole gratuite.",
+   cardTitle:"Carta senza PayPal · 0,99 €",cardSub:"Paga con carta tramite Stripe",
+   cardExplain:"Dopo il pagamento con carta, scrivi a six7aurashop@gmail.com il nome dell'album e l'email usata per pagare: ricevi via email il codice di sblocco dopo verifica manuale, non è immediato.",
    codeLabel:"Ho già pagato: inserisci il codice",codeBtn:"Sblocca album",
    codeOk:"Album sbloccato! Ora tutte le 50 tavole sono tue da colorare e stampare.",
    codeErr:"Codice non riconosciuto per questo album: controlla di averlo scritto giusto, con il trattino o senza.",
@@ -1190,12 +1190,12 @@ var STR={
    buyBtn:"Buy with PayPal · €0.99",
    buyFreeBtn:function(n){return "Color the "+n+" free ones"},
    buySteps:function(name){return [
-     "Pay €0.99 with PayPal (if the amount is not pre-filled, enter €0.99 yourself).",
-     "In the payment note, write the album name “"+name+"” and your email.",
+     "Pay €0.99 with PayPal or by card (Card without PayPal button).",
+     "With PayPal write album “"+name+"” and your email in the note. By card, email six7aurashop@gmail.com with album “"+name+"” and the payment email.",
      "After manual verification of the payment you receive the unlock code by email: timing is manual, it is not instant.",
      "Enter the code below: the album unlocks on this device."];},
-   cardTitle:"Card without PayPal",cardSub:"Coming soon: card payment to be connected",
-   cardExplain:"Card payment (Stripe/Ko-fi) is coming soon: the link is not active yet, so nothing is charged now. Meanwhile you can buy with PayPal or color the 12 free pictures.",
+   cardTitle:"Card without PayPal · €0.99",cardSub:"Pay by card with Stripe",
+   cardExplain:"After paying by card, email six7aurashop@gmail.com with the album name and the email used for payment: you receive the unlock code by email after manual verification, it is not instant.",
    codeLabel:"I already paid: enter your code",codeBtn:"Unlock album",
    codeOk:"Album unlocked! All 50 pictures are now yours to color and print.",
    codeErr:"Code not recognized for this album: check you typed it correctly, with or without the dash.",
@@ -2155,7 +2155,7 @@ function exportPlatePNG(blank,forPrint){
    - Only SHA-256 hashes of the codes live in this page, never the
      codes themselves. An unlocked album is remembered on this device. */
 var PAYPAL_URL="https://paypal.me/Marcorifuggio/0.99EUR";
-var CARD_CHECKOUT_URL="";
+var CARD_CHECKOUT_URL="https://buy.stripe.com/4gMaEX9hQedN6ux1U3cbC00";
 var UNLOCK_HASHES={
  "animali":"0a49cee3cd27d3e04eb0c301e9133b63ded8f067ed470e202917023486e17b33",
  "primi-disegni":"bf5342cc20e540ff3443a6b73a639936a01122a9cea4074b202963513c346e87",
