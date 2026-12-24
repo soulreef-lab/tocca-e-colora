@@ -4,7 +4,7 @@
    available offline. The page file alone holds no album images. */
 "use strict";
 
-var CACHE = "tocca-e-colora-v4";
+var CACHE = "coloriamo-v5";
 
 /* Works whether this file is served from assets/ or from the app root. */
 var APP_ROOT = self.location.pathname
